@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "name": "Counts",
+  "type": "behavioral",
+  "initial": { "target": "O" },
+  "elements": [
+    {
+      "name": "O",
+      "type": "state",
+      "regions": [
+        {
+          "name": "left",
+          "initial": { "target": "A" },
+          "elements": [
+            {
+              "name": "A",
+              "type": "state",
+              "transitions": [
+                { "type": "external", "target": "join1*" }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "right",
+          "initial": { "target": "B" },
+          "elements": [
+            { "name": "B", "type": "state" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "join1*",
+      "type": "join",
+      "transitions": [
+        { "type": "external", "target": "Done" }
+      ]
+    },
+    { "name": "junction1*", "type": "junction" },
+    { "name": "Done", "type": "state" }
+  ]
+}

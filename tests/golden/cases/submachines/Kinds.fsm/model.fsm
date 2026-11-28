@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "name": "Kinds",
+  "type": "behavioral",
+  "initial": { "target": "Run" },
+  "elements": [
+    {
+      "name": "Run",
+      "type": "state",
+      "submachine": "Sub.fsm",
+      "points": [
+        {
+          "name": "again",
+          "type": "exitPoint",
+          "transitions": [
+            { "type": "external", "target": "Run" }
+          ]
+        }
+      ]
+    }
+  ]
+}

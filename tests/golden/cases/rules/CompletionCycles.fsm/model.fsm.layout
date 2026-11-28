@@ -1,0 +1,184 @@
+{
+  "version": 1,
+  "initial": { "x": 40, "y": 40 },
+  "elements": [
+    {
+      "name": "Self",
+      "x": 100,
+      "y": 40,
+      "width": 140,
+      "height": 60
+    },
+    {
+      "name": "Guarded",
+      "x": 280,
+      "y": 40,
+      "width": 140,
+      "height": 60
+    },
+    {
+      "name": "Outer",
+      "x": 460,
+      "y": 40,
+      "width": 250,
+      "height": 130,
+      "initial": { "x": 30, "y": 50 },
+      "elements": [
+        {
+          "name": "Inner",
+          "x": 90,
+          "y": 50,
+          "width": 140,
+          "height": 60
+        }
+      ]
+    },
+    {
+      "name": "Ping",
+      "x": 750,
+      "y": 40,
+      "width": 140,
+      "height": 60
+    },
+    {
+      "name": "choice1*",
+      "x": 930,
+      "y": 40
+    },
+    {
+      "name": "Pong",
+      "x": 998,
+      "y": 40,
+      "width": 140,
+      "height": 60
+    },
+    {
+      "name": "Done",
+      "x": 1178,
+      "y": 40,
+      "width": 316,
+      "height": 130,
+      "initial": { "x": 30, "y": 50 },
+      "elements": [
+        {
+          "name": "Last",
+          "x": 90,
+          "y": 50,
+          "width": 140,
+          "height": 60
+        },
+        {
+          "name": "final1*",
+          "x": 270,
+          "y": 50
+        }
+      ]
+    },
+    {
+      "name": "Waits",
+      "x": 1534,
+      "y": 40,
+      "width": 316,
+      "height": 210,
+      "regions": [
+        {
+          "name": "quick",
+          "initial": { "x": 30, "y": 50 },
+          "elements": [
+            {
+              "name": "Q",
+              "x": 90,
+              "y": 50,
+              "width": 140,
+              "height": 60
+            },
+            {
+              "name": "final2*",
+              "x": 270,
+              "y": 50
+            }
+          ]
+        },
+        {
+          "name": "slow",
+          "initial": { "x": 30, "y": 130 },
+          "elements": [
+            {
+              "name": "W",
+              "x": 90,
+              "y": 130,
+              "width": 140,
+              "height": 60
+            },
+            {
+              "name": "final3*",
+              "x": 270,
+              "y": 130
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Working",
+      "x": 1890,
+      "y": 40,
+      "width": 140,
+      "height": 60
+    },
+    {
+      "name": "Joined",
+      "x": 2070,
+      "y": 40,
+      "width": 250,
+      "height": 210,
+      "regions": [
+        {
+          "name": "left",
+          "initial": { "x": 30, "y": 50 },
+          "elements": [
+            {
+              "name": "L",
+              "x": 90,
+              "y": 50,
+              "width": 140,
+              "height": 60
+            }
+          ]
+        },
+        {
+          "name": "right",
+          "initial": { "x": 30, "y": 130 },
+          "elements": [
+            {
+              "name": "R",
+              "x": 90,
+              "y": 130,
+              "width": 140,
+              "height": 60
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "join1*",
+      "x": 2360,
+      "y": 40,
+      "width": 90,
+      "height": 8
+    },
+    {
+      "name": "Last2",
+      "x": 2490,
+      "y": 40,
+      "width": 140,
+      "height": 60
+    },
+    {
+      "name": "final4*",
+      "x": 2670,
+      "y": 40
+    }
+  ]
+}

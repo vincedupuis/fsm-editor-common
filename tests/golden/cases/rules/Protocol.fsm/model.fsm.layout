@@ -3,7 +3,7 @@
   "points": [
     {
       "name": "open",
-      "x": 902,
+      "x": 968,
       "y": 40
     }
   ],
@@ -20,14 +20,15 @@
       "name": "B",
       "x": 280,
       "y": 40,
-      "width": 316,
+      "width": 382,
       "height": 130,
       "initial": { "x": 30, "y": 50 },
       "history": { "x": 90, "y": 50 },
+      "deepHistory": { "x": 156, "y": 50 },
       "elements": [
         {
           "name": "C",
-          "x": 156,
+          "x": 222,
           "y": 50,
           "width": 140,
           "height": 60
@@ -36,19 +37,19 @@
     },
     {
       "name": "choice1*",
-      "x": 636,
+      "x": 702,
       "y": 40
     },
     {
       "name": "fork1*",
-      "x": 704,
+      "x": 770,
       "y": 40,
       "width": 90,
       "height": 8
     },
     {
       "name": "choice2*",
-      "x": 834,
+      "x": 900,
       "y": 40
     }
   ]

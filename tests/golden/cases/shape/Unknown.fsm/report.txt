@@ -3,10 +3,16 @@ line 13: Unknown field 'gaurd' in a transition.
 line 18: Unknown field 'name' in a transition.
 line 22: Unknown field 'colour' in a state.
 line 27: Unknown field 'entry' in a choice.
-line 36: Unknown field 'via' in a comment anchor.
-line 38: Items of 'anchors' must be texts or objects.
-line 48: Unknown field 'extra' in a point.
-line 53: Unknown field 'guard' in 'initial'.
-line 54: Unknown field 'name' in 'initial'.
-line 55: Unknown field 'trigger' in 'initial'.
-line 59: Unknown field 'guard' in 'history'.
+line 32: Unknown field 'entry' in a final state.
+line 33: Unknown field 'exit' in a final state.
+line 34: Unknown field 'do' in a final state.
+line 35: Unknown field 'submachine' in a final state.
+line 36: Unknown field 'transitions' in a final state.
+line 37: Unknown field 'elements' in a final state.
+line 46: Unknown field 'via' in a comment anchor.
+line 48: Items of 'anchors' must be texts or objects.
+line 58: Unknown field 'extra' in a point.
+line 63: Unknown field 'guard' in 'initial'.
+line 64: Unknown field 'name' in 'initial'.
+line 65: Unknown field 'trigger' in 'initial'.
+line 69: Unknown field 'guard' in 'history'.

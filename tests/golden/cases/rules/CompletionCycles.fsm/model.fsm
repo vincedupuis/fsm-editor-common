@@ -1,0 +1,180 @@
+{
+  "version": 1,
+  "name": "CompletionCycles",
+  "type": "behavioral",
+  "initial": { "target": "Self" },
+  "elements": [
+    {
+      "name": "Self",
+      "type": "state",
+      "transitions": [
+        { "type": "external", "trigger": "next", "target": "Guarded" },
+        { "type": "external", "target": "Self" }
+      ]
+    },
+    {
+      "name": "Guarded",
+      "type": "state",
+      "transitions": [
+        { "type": "external", "trigger": "next", "target": "Outer" },
+        { "type": "external", "guard": "again()", "action": "count()", "target": "Guarded" }
+      ]
+    },
+    {
+      "name": "Outer",
+      "type": "state",
+      "transitions": [
+        { "type": "external", "trigger": "next", "target": "Ping" }
+      ],
+      "initial": { "target": "Inner" },
+      "elements": [
+        {
+          "name": "Inner",
+          "type": "state",
+          "transitions": [
+            { "type": "external", "target": "Outer" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ping",
+      "type": "state",
+      "transitions": [
+        { "type": "external", "trigger": "next", "target": "Done" },
+        { "type": "external", "target": "choice1*" }
+      ]
+    },
+    {
+      "name": "choice1*",
+      "type": "choice",
+      "transitions": [
+        { "type": "external", "guard": "ok()", "target": "Pong" },
+        { "type": "external", "guard": "else", "target": "Ping" }
+      ]
+    },
+    {
+      "name": "Pong",
+      "type": "state",
+      "transitions": [
+        { "type": "external", "target": "Ping" }
+      ]
+    },
+    {
+      "name": "Done",
+      "type": "state",
+      "transitions": [
+        { "type": "external", "trigger": "next", "target": "Waits" },
+        { "type": "external", "target": "Done" }
+      ],
+      "initial": { "target": "Last" },
+      "elements": [
+        {
+          "name": "Last",
+          "type": "state",
+          "transitions": [
+            { "type": "external", "target": "final1*" }
+          ]
+        },
+        { "name": "final1*", "type": "final" }
+      ]
+    },
+    {
+      "name": "Waits",
+      "type": "state",
+      "transitions": [
+        { "type": "external", "trigger": "next", "target": "Working" },
+        { "type": "external", "target": "Waits" }
+      ],
+      "regions": [
+        {
+          "name": "quick",
+          "initial": { "target": "Q" },
+          "elements": [
+            {
+              "name": "Q",
+              "type": "state",
+              "transitions": [
+                { "type": "external", "target": "final2*" }
+              ]
+            },
+            { "name": "final2*", "type": "final" }
+          ]
+        },
+        {
+          "name": "slow",
+          "initial": { "target": "W" },
+          "elements": [
+            {
+              "name": "W",
+              "type": "state",
+              "transitions": [
+                { "type": "external", "trigger": "go", "target": "final3*" }
+              ]
+            },
+            { "name": "final3*", "type": "final" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Working",
+      "type": "state",
+      "do": "work()",
+      "transitions": [
+        { "type": "external", "trigger": "next", "target": "Joined" },
+        { "type": "external", "target": "Working" }
+      ]
+    },
+    {
+      "name": "Joined",
+      "type": "state",
+      "transitions": [
+        { "type": "external", "trigger": "next", "target": "Last2" }
+      ],
+      "regions": [
+        {
+          "name": "left",
+          "initial": { "target": "L" },
+          "elements": [
+            {
+              "name": "L",
+              "type": "state",
+              "transitions": [
+                { "type": "external", "target": "join1*" }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "right",
+          "initial": { "target": "R" },
+          "elements": [
+            {
+              "name": "R",
+              "type": "state",
+              "transitions": [
+                { "type": "external", "target": "join1*" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "join1*",
+      "type": "join",
+      "transitions": [
+        { "type": "external", "target": "Joined" }
+      ]
+    },
+    {
+      "name": "Last2",
+      "type": "state",
+      "transitions": [
+        { "type": "external", "target": "final4*" }
+      ]
+    },
+    { "name": "final4*", "type": "final" }
+  ]
+}
