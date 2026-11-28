@@ -23,7 +23,8 @@
         { "type": "external", "trigger": "d", "target": "B.deepHistory" },
         { "type": "external", "trigger": "e", "target": "B" },
         { "type": "external", "trigger": "f", "target": "References.out" },
-        { "type": "external", "trigger": "g", "target": "note1*" }
+        { "type": "external", "trigger": "g", "target": "note1*" },
+        { "type": "external", "trigger": "h", "target": "References.initial" }
       ]
     },
     {

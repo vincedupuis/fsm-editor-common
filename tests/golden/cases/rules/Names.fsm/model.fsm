@@ -15,6 +15,7 @@
         { "name": "p.q", "type": "exitPoint" },
         { "name": "history", "type": "entryPoint" },
         { "name": "initial", "type": "exitPoint" },
+        { "name": "deepHistory", "type": "exitPoint" },
         { "name": "e", "type": "entryPoint" },
         { "name": "e", "type": "exitPoint" }
       ],

@@ -1,8 +1,12 @@
 line 5: Unknown field 'owner' in the machine.
 line 13: Unknown field 'gaurd' in a transition.
-line 17: Unknown field 'colour' in a state.
-line 22: Unknown field 'entry' in a choice.
-line 31: Unknown field 'via' in a comment anchor.
-line 33: Items of 'anchors' must be texts or objects.
-line 43: Unknown field 'extra' in a point.
-line 48: Unknown field 'guard' in 'initial'.
+line 18: Unknown field 'name' in a transition.
+line 22: Unknown field 'colour' in a state.
+line 27: Unknown field 'entry' in a choice.
+line 36: Unknown field 'via' in a comment anchor.
+line 38: Items of 'anchors' must be texts or objects.
+line 48: Unknown field 'extra' in a point.
+line 53: Unknown field 'guard' in 'initial'.
+line 54: Unknown field 'name' in 'initial'.
+line 55: Unknown field 'trigger' in 'initial'.
+line 59: Unknown field 'guard' in 'history'.
