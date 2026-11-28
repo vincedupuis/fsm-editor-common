@@ -25,11 +25,12 @@ Nothing here reads or writes a file: every function takes texts and models, and 
 | Function | Arguments | Result |
 | --- | --- | --- |
 | `read` | `model`, `layout` texts | the editors' model (ids, absolute places), each element's line, the layout's problem; or the model file's problems |
-| `load` | a file's text, either format | its model (an old file read as it is), name, connection points, whether it can be started by default (`defaultEntry`), submachine files |
+| `load` | a file's text, either format | its model (an old file read as it is), name, connection points, whether it can be started by default (`defaultEntry`), what entering it leads to at once (`atOnce`: finishing, leaving through exit points, without waiting for an event), submachine files |
+| `atOnce` | `model` | `load`'s `atOnce`, for a model the editor holds |
 | `write` | `model` | both files' texts and each element's line (the model back when writing changed it); or what the format can't hold |
 | `derivedIds` | `model` | the ids fsm-cli gives its elements (in problems and generated code's traces), by the model's ids |
 | `convert` | old files (`path`, `text`) | the new files, renames and losses, per file |
-| `validate` | `model`, the submachines' summaries | problems by element id |
+| `validate` | `model`, the submachines' summaries (`load`'s `name`, `points`, `defaultEntry`, `atOnce`) | problems by element id |
 | `checkText` | `kind`, `text` | the normalized text, or the message |
 | `compare` | `older`, `newer` | the changes, with their descriptions |
 | `keys` | `model` | the id of each element by the key `compare` matches it by |

@@ -1,6 +1,6 @@
 //! Validation: fsm-cli's rules and messages, run on an editor's model (with its own ids).
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 
 use fsm_cli::model as cli;
 use fsm_cli::validation::{self, Severity};
@@ -22,6 +22,38 @@ pub struct SubmachineInfo {
     /// It can be started by default (an initial pseudostate in every top-level region); unknown counts as true.
     #[serde(default, rename = "defaultEntry", skip_serializing_if = "Option::is_none")]
     pub default_entry: Option<bool>,
+    /// What entering it leads to at once (load's atOnce); unknown counts as nothing.
+    #[serde(default, rename = "atOnce", skip_serializing_if = "Option::is_none")]
+    pub at_once: Option<MachineAtOnce>,
+}
+
+/// What entering a machine leads to at once, through completion transitions alone, without waiting for an event:
+/// fsm-cli's `AtOnce`.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct AtOnce {
+    /// It may finish: every top-level region reaches a final state.
+    #[serde(default)]
+    pub finishes: bool,
+    /// The names of its exit points it may leave through.
+    #[serde(default)]
+    pub exits: Vec<String>,
+}
+
+/// `AtOnce` for a machine entered by default, and through each of its entry points (by name).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct MachineAtOnce {
+    #[serde(default)]
+    pub default: AtOnce,
+    #[serde(default)]
+    pub points: BTreeMap<String, AtOnce>,
+}
+
+/// What entering `model` leads to at once. Its own submachines are not seen into: they never count as finishing or
+/// leaving at once.
+pub fn at_once(model: &FsmModel) -> MachineAtOnce {
+    let a = validation::at_once(&to_cli_model(model), &HashMap::new());
+    let one = |x: &cli::AtOnce| AtOnce { finishes: x.finishes, exits: x.exits.clone() };
+    MachineAtOnce { default: one(&a.default), points: a.points.iter().map(|(k, v)| (k.clone(), one(v))).collect() }
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -108,6 +140,11 @@ pub fn to_cli_model(m: &FsmModel) -> cli::FsmModel {
     }
 }
 
+fn cli_at_once(a: &MachineAtOnce) -> cli::MachineAtOnce {
+    let one = |x: &AtOnce| cli::AtOnce { finishes: x.finishes, exits: x.exits.clone() };
+    cli::MachineAtOnce { default: one(&a.default), points: a.points.iter().map(|(k, v)| (k.clone(), one(v))).collect() }
+}
+
 /// Checks the UML 2.5.1 well-formedness rules, names and references, the text grammar and reachability.
 /// `submachines` describes the machines referenced by submachine states, by href, when known.
 pub fn validate(model: &FsmModel, submachines: &HashMap<String, SubmachineInfo>) -> Vec<Issue> {
@@ -129,6 +166,7 @@ pub fn validate(model: &FsmModel, submachines: &HashMap<String, SubmachineInfo>)
                         })
                         .collect(),
                     default_entry: i.default_entry.unwrap_or(true),
+                    at_once: i.at_once.as_ref().map(cli_at_once).unwrap_or_default(),
                 },
             )
         })

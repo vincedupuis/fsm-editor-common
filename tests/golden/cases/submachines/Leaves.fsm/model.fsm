@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "name": "Leaves",
+  "type": "behavioral",
+  "points": [
+    { "name": "out", "type": "exitPoint" }
+  ],
+  "initial": { "target": "Q" },
+  "elements": [
+    {
+      "name": "Q",
+      "type": "state",
+      "transitions": [
+        { "type": "external", "target": "Leaves.out" }
+      ]
+    }
+  ]
+}

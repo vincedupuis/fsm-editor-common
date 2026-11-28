@@ -40,6 +40,11 @@ fn requests() -> Vec<Value> {
     }));
     let order_model = ask("read", json!({ "model": order }))["result"]["model"].clone();
     let pay = ask("load", json!({ "model": payment }))["result"].clone();
+    // A submachine leaving at once through its exit point, and a machine entering it again from there.
+    let leaves = r#"{ "version": 1, "name": "Leaves", "type": "behavioral", "points": [{ "name": "out", "type": "exitPoint" }], "initial": { "target": "Q" }, "elements": [{ "name": "Q", "type": "state", "transitions": [{ "type": "external", "target": "Leaves.out" }] }] }"#;
+    let again = r#"{ "version": 1, "name": "Again", "type": "behavioral", "initial": { "target": "S" }, "elements": [{ "name": "S", "type": "state", "submachine": "Leaves.fsm", "points": [{ "name": "out", "type": "exitPoint", "transitions": [{ "type": "external", "target": "S" }] }] }] }"#;
+    let leaves_loaded = ask("load", json!({ "model": leaves }))["result"].clone();
+    let again_model = ask("read", json!({ "model": again }))["result"]["model"].clone();
     let mut id = 0;
     let mut req = |fun: &str, args: Value| {
         id += 1;
@@ -106,6 +111,15 @@ fn requests() -> Vec<Value> {
         req("generate", json!({ "files": {}, "generate": ["/Nope.fsm"], "template": "x", "templateName": "x.hbs" })),
         req("nope", json!({})),
         req("read", json!({ "layout": 3 })),
+        req("load", json!({ "model": leaves })),
+        req("atOnce", json!({ "model": leaves_loaded["model"] })),
+        req("atOnce", json!({ "model": read })),
+        req(
+            "validate",
+            json!({ "model": again_model, "submachines": {
+            "Leaves.fsm": { "found": true, "name": "Leaves", "points": leaves_loaded["points"], "atOnce": leaves_loaded["atOnce"] }
+        } }),
+        ),
     ]
 }
 

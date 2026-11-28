@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "name": "Loops",
+  "type": "behavioral",
+  "initial": { "target": "A" },
+  "elements": [
+    {
+      "name": "A",
+      "type": "state",
+      "transitions": [
+        { "type": "external", "trigger": "e", "target": "Again" },
+        { "type": "external", "trigger": "h", "target": "Through.in" },
+        { "type": "external", "trigger": "f", "target": "Finished" },
+        { "type": "external", "trigger": "g", "target": "Waits" }
+      ]
+    },
+    {
+      "name": "Again",
+      "type": "state",
+      "submachine": "Leaves.fsm",
+      "points": [
+        {
+          "name": "out",
+          "type": "exitPoint",
+          "transitions": [
+            { "type": "external", "target": "Again" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Through",
+      "type": "state",
+      "submachine": "Quick.fsm",
+      "points": [
+        { "name": "in", "type": "entryPoint" },
+        {
+          "name": "out",
+          "type": "exitPoint",
+          "transitions": [
+            { "type": "external", "target": "B" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "B",
+      "type": "state",
+      "transitions": [
+        { "type": "external", "target": "Through.in" }
+      ]
+    },
+    {
+      "name": "Finished",
+      "type": "state",
+      "submachine": "Done.fsm",
+      "transitions": [
+        { "type": "external", "target": "Finished" }
+      ]
+    },
+    {
+      "name": "Waits",
+      "type": "state",
+      "submachine": "Quick.fsm",
+      "points": [
+        {
+          "name": "out",
+          "type": "exitPoint",
+          "transitions": [
+            { "type": "external", "target": "Waits" }
+          ]
+        }
+      ]
+    }
+  ]
+}

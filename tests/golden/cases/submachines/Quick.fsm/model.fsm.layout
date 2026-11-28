@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "points": [
+    {
+      "name": "in",
+      "x": 460,
+      "y": 40
+    },
+    {
+      "name": "out",
+      "x": 516,
+      "y": 40
+    }
+  ],
+  "initial": { "x": 40, "y": 40 },
+  "elements": [
+    {
+      "name": "W",
+      "x": 100,
+      "y": 40,
+      "width": 140,
+      "height": 60
+    },
+    {
+      "name": "Q",
+      "x": 280,
+      "y": 40,
+      "width": 140,
+      "height": 60
+    }
+  ]
+}

@@ -8,7 +8,7 @@ use std::path::PathBuf;
 
 use fsm_editor_common::format::read_model;
 use fsm_editor_common::model::{VertexType, machine_connection_points};
-use fsm_editor_common::validate::{SubmachineInfo, validate};
+use fsm_editor_common::validate::{SubmachineInfo, at_once, validate};
 use serde_json::{Value, json};
 
 fn cases() -> PathBuf {
@@ -52,6 +52,7 @@ fn fsm_cli_cases() {
                                 default_entry: Some(fsm_cli::model::has_default_entry(
                                     &fsm_editor_common::validate::to_cli_model(&m.model),
                                 )),
+                                at_once: Some(at_once(&m.model)),
                             },
                             _ => SubmachineInfo::default(),
                         };

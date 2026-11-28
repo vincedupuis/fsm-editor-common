@@ -132,7 +132,27 @@
         "name": { "type": "string" },
         "file": { "type": "string" },
         "points": { "type": "array", "items": { "$ref": "#/$defs/connectionPoint" } },
-        "defaultEntry": { "type": "boolean", "description": "The machine can be started by default: an initial pseudostate in every top-level region (load's defaultEntry). Left out, it counts as true." }
+        "defaultEntry": { "type": "boolean", "description": "The machine can be started by default: an initial pseudostate in every top-level region (load's defaultEntry). Left out, it counts as true." },
+        "atOnce": { "$ref": "#/$defs/machineAtOnce", "description": "What entering the machine leads to at once (load's atOnce). Left out, nothing." }
+      },
+      "additionalProperties": false
+    },
+    "atOnce": {
+      "type": "object",
+      "required": ["finishes", "exits"],
+      "properties": {
+        "finishes": { "type": "boolean", "description": "It may finish: every top-level region reaches a final state." },
+        "exits": { "type": "array", "items": { "type": "string" }, "description": "The names of its exit points it may leave through." }
+      },
+      "additionalProperties": false
+    },
+    "machineAtOnce": {
+      "type": "object",
+      "description": "What entering a machine leads to at once, through completion transitions alone, without waiting for an event: entered by default, and through each of its entry points (by name). Its own submachines are not seen into.",
+      "required": ["default", "points"],
+      "properties": {
+        "default": { "$ref": "#/$defs/atOnce" },
+        "points": { "type": "object", "additionalProperties": { "$ref": "#/$defs/atOnce" } }
       },
       "additionalProperties": false
     },
@@ -219,17 +239,18 @@
         }
       },
       "load": {
-        "description": "A model from a file in either format (an old one read as it is): its name, connection points and submachine files.",
+        "description": "A model from a file in either format (an old one read as it is): its name, connection points, what entering it leads to at once and submachine files.",
         "args": { "$ref": "#/$defs/files" },
         "result": {
           "oneOf": [
             {
               "type": "object",
-              "required": ["name", "points", "defaultEntry", "submachines", "old", "model"],
+              "required": ["name", "points", "defaultEntry", "atOnce", "submachines", "old", "model"],
               "properties": {
                 "name": { "type": "string" },
                 "points": { "type": "array", "items": { "$ref": "#/$defs/connectionPoint" } },
                 "defaultEntry": { "type": "boolean", "description": "Every top-level region has an initial pseudostate: the machine can be started by default." },
+                "atOnce": { "$ref": "#/$defs/machineAtOnce" },
                 "submachines": { "type": "array", "items": { "type": "string" } },
                 "old": { "type": "boolean" },
                 "model": { "$ref": "#/$defs/model" }
@@ -259,6 +280,11 @@
             { "type": "object", "required": ["lost"], "properties": { "lost": { "type": "array", "items": { "type": "string" } } }, "additionalProperties": false }
           ]
         }
+      },
+      "atOnce": {
+        "description": "What entering a model leads to at once, as load's atOnce: for a model the editor holds.",
+        "args": { "type": "object", "required": ["model"], "properties": { "model": { "$ref": "#/$defs/model" } }, "additionalProperties": false },
+        "result": { "$ref": "#/$defs/machineAtOnce" }
       },
       "derivedIds": {
         "description": "The ids fsm-cli gives the model's elements (in problems and generated code's traces), by the model's own ids.",

@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "name": "Quick",
+  "type": "behavioral",
+  "points": [
+    {
+      "name": "in",
+      "type": "entryPoint",
+      "transitions": [
+        { "type": "local", "target": "Q" }
+      ]
+    },
+    { "name": "out", "type": "exitPoint" }
+  ],
+  "initial": { "target": "W" },
+  "elements": [
+    {
+      "name": "W",
+      "type": "state",
+      "transitions": [
+        { "type": "external", "trigger": "go", "target": "Q" }
+      ]
+    },
+    {
+      "name": "Q",
+      "type": "state",
+      "transitions": [
+        { "type": "external", "target": "Quick.out" }
+      ]
+    }
+  ]
+}

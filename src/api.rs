@@ -186,7 +186,8 @@ fn run(function: &str, a: Args) -> Result<String, String> {
         "isOldFormat" => json!(is_old_format(&args::<Text>(a)?.text)),
         "hasConflictMarkers" => json!(has_conflict_markers(&args::<Text>(a)?.text)),
         // A machine's model from a file in either format (old files read as they are), for summaries, code
-        // generation and traces: its name, its connection points and the files of its submachines.
+        // generation and traces: its name, its connection points, what entering it leads to at once and the files of
+        // its submachines.
         "load" => {
             let a: ReadArgs = args(a)?;
             match load(&a.model, a.layout.as_deref()) {
@@ -194,6 +195,7 @@ fn run(function: &str, a: Args) -> Result<String, String> {
                     "name": model.name,
                     "points": machine_connection_points(&model),
                     "defaultEntry": fsm_cli::model::has_default_entry(&crate::validate::to_cli_model(&model)),
+                    "atOnce": crate::validate::at_once(&model),
                     "submachines": submachine_files(&model, old),
                     "old": old,
                     "model": model,
@@ -201,6 +203,8 @@ fn run(function: &str, a: Args) -> Result<String, String> {
                 Err(e) => json!({ "error": e }),
             }
         }
+        // What entering the model leads to at once, as load gives it (for a model the editor holds).
+        "atOnce" => json!(crate::validate::at_once(&args::<ModelArg>(a)?.model)),
         // Of the model as written: generated names given first.
         "derivedIds" => {
             let mut model = args::<ModelArg>(a)?.model;
