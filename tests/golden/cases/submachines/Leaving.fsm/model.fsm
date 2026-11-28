@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "name": "Leaving",
+  "type": "behavioral",
+  "initial": { "target": "A" },
+  "elements": [
+    {
+      "name": "A",
+      "type": "state",
+      "transitions": [
+        { "type": "external", "trigger": "open", "target": "Open" },
+        { "type": "external", "trigger": "closed", "target": "Closed" }
+      ]
+    },
+    {
+      "name": "Open",
+      "type": "state",
+      "submachine": "Sub.fsm",
+      "points": [
+        {
+          "name": "done",
+          "type": "exitPoint",
+          "transitions": [
+            { "type": "external", "guard": "h()", "target": "A" }
+          ]
+        },
+        {
+          "name": "quit",
+          "type": "exitPoint",
+          "transitions": [
+            { "type": "external", "target": "A" },
+            { "type": "external", "target": "B" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Closed",
+      "type": "state",
+      "submachine": "Sub.fsm",
+      "points": [
+        {
+          "name": "done",
+          "type": "exitPoint",
+          "transitions": [
+            { "type": "external", "guard": "h()", "target": "A" },
+            { "type": "external", "guard": "else", "target": "B" }
+          ]
+        },
+        {
+          "name": "quit",
+          "type": "exitPoint",
+          "transitions": [
+            { "type": "external", "target": "A" }
+          ]
+        }
+      ]
+    },
+    { "name": "B", "type": "state" }
+  ]
+}

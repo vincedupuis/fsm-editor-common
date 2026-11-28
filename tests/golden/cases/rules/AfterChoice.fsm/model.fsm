@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "name": "AfterChoice",
+  "type": "behavioral",
+  "initial": { "target": "S" },
+  "elements": [
+    {
+      "name": "S",
+      "type": "state",
+      "points": [
+        {
+          "name": "open",
+          "type": "exitPoint",
+          "transitions": [
+            { "type": "external", "guard": "h()", "target": "X" }
+          ]
+        },
+        {
+          "name": "closed",
+          "type": "exitPoint",
+          "transitions": [
+            { "type": "external", "guard": "h()", "target": "X" },
+            { "type": "external", "guard": "else", "target": "Y" }
+          ]
+        },
+        {
+          "name": "arbitrary",
+          "type": "exitPoint",
+          "transitions": [
+            { "type": "external", "target": "X" },
+            { "type": "external", "target": "Y" }
+          ]
+        },
+        {
+          "name": "static",
+          "type": "exitPoint",
+          "transitions": [
+            { "type": "external", "guard": "h()", "target": "X" }
+          ]
+        }
+      ],
+      "initial": { "target": "A" },
+      "elements": [
+        {
+          "name": "A",
+          "type": "state",
+          "transitions": [
+            { "type": "external", "trigger": "a", "target": "c" },
+            { "type": "external", "trigger": "b", "target": "S.arbitrary" },
+            { "type": "external", "trigger": "s", "target": "S.static" }
+          ]
+        },
+        {
+          "name": "c",
+          "type": "choice",
+          "transitions": [
+            { "type": "external", "guard": "g()", "target": "j" },
+            { "type": "external", "guard": "else", "target": "k" }
+          ]
+        },
+        {
+          "name": "j",
+          "type": "junction",
+          "transitions": [
+            { "type": "external", "guard": "x()", "target": "S.open" },
+            { "type": "external", "guard": "y()", "target": "S.closed" }
+          ]
+        },
+        {
+          "name": "k",
+          "type": "junction",
+          "transitions": [
+            { "type": "external", "guard": "x()", "target": "A" },
+            { "type": "external", "guard": "else", "target": "S.closed" }
+          ]
+        }
+      ]
+    },
+    { "name": "X", "type": "state" },
+    { "name": "Y", "type": "state" }
+  ]
+}

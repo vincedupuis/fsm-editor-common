@@ -305,7 +305,7 @@
           "properties": {
             "kind": { "enum": ["name", "event", "trigger", "guard", "actions", "condition", "triggers", "events"] },
             "text": { "type": "string" },
-            "allowElse": { "type": "boolean", "description": "For a guard: on a transition leaving a choice or junction." }
+            "allowElse": { "type": "boolean", "description": "For a guard: on a branch, a transition leaving a choice, a junction, a state's exit point or an exit reference." }
           },
           "additionalProperties": false
         },

@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "name": "AnyConflicts",
+  "type": "behavioral",
+  "initial": { "target": "O" },
+  "elements": [
+    {
+      "name": "O",
+      "type": "state",
+      "regions": [
+        {
+          "name": "o1",
+          "initial": { "target": "P" },
+          "elements": [
+            {
+              "name": "P",
+              "type": "state",
+              "transitions": [
+                { "type": "external", "trigger": "all", "target": "A" }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "o2",
+          "initial": { "target": "Q" },
+          "elements": [
+            {
+              "name": "Q",
+              "type": "state",
+              "transitions": [
+                { "type": "external", "trigger": "e", "target": "B" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "T",
+      "type": "state",
+      "transitions": [
+        { "type": "external", "trigger": "go", "target": "O" }
+      ],
+      "regions": [
+        {
+          "name": "t1",
+          "initial": { "target": "R" },
+          "elements": [
+            {
+              "name": "R",
+              "type": "state",
+              "transitions": [
+                { "type": "external", "trigger": "all", "target": "A" }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "t2",
+          "initial": { "target": "U" },
+          "elements": [
+            {
+              "name": "U",
+              "type": "state",
+              "transitions": [
+                { "type": "external", "trigger": "all", "target": "B" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "G",
+      "type": "state",
+      "transitions": [
+        { "type": "external", "trigger": "go2", "target": "G" }
+      ],
+      "regions": [
+        {
+          "name": "g1",
+          "initial": { "target": "V" },
+          "elements": [
+            {
+              "name": "V",
+              "type": "state",
+              "transitions": [
+                { "type": "external", "trigger": "all", "guard": "ok()", "target": "A" }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "g2",
+          "initial": { "target": "W" },
+          "elements": [
+            {
+              "name": "W",
+              "type": "state",
+              "transitions": [
+                { "type": "external", "trigger": "e", "target": "B" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "A",
+      "type": "state",
+      "transitions": [
+        { "type": "external", "trigger": "t", "target": "T" },
+        { "type": "external", "trigger": "g", "target": "G" }
+      ]
+    },
+    { "name": "B", "type": "state" }
+  ]
+}

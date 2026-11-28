@@ -485,7 +485,7 @@
       },
       "guardNoElse": {
         "ok": false,
-        "error": "[else] is only allowed on transitions leaving a choice or junction."
+        "error": "[else] is only allowed on the branches of a choice, junction, exit point or exit reference."
       },
       "actions": {
         "ok": false,

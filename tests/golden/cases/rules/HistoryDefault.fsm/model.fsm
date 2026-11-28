@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "name": "HistoryDefault",
+  "type": "behavioral",
+  "initial": { "target": "A" },
+  "elements": [
+    {
+      "name": "A",
+      "type": "state",
+      "transitions": [
+        { "type": "external", "trigger": "p", "target": "P.history" },
+        { "type": "external", "trigger": "q", "target": "Q.deepHistory" }
+      ]
+    },
+    {
+      "name": "P",
+      "type": "state",
+      "initial": { "target": "P1" },
+      "history": { "target": "A" },
+      "elements": [
+        { "name": "P1", "type": "state" }
+      ]
+    },
+    {
+      "name": "Q",
+      "type": "state",
+      "initial": { "target": "Q1" },
+      "deepHistory": { "target": "Q2" },
+      "elements": [
+        { "name": "Q1", "type": "state" },
+        {
+          "name": "Q2",
+          "type": "state",
+          "initial": { "target": "Q3" },
+          "elements": [
+            { "name": "Q3", "type": "state" }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "initial": { "x": 40, "y": 40 },
+  "elements": [
+    {
+      "name": "A",
+      "x": 100,
+      "y": 40,
+      "width": 140,
+      "height": 60
+    },
+    {
+      "name": "P",
+      "x": 280,
+      "y": 40,
+      "width": 316,
+      "height": 130,
+      "initial": { "x": 30, "y": 50 },
+      "history": { "x": 90, "y": 50 },
+      "elements": [
+        {
+          "name": "P1",
+          "x": 156,
+          "y": 50,
+          "width": 140,
+          "height": 60
+        }
+      ]
+    },
+    {
+      "name": "Q",
+      "x": 636,
+      "y": 40,
+      "width": 606,
+      "height": 200,
+      "initial": { "x": 30, "y": 50 },
+      "deepHistory": { "x": 90, "y": 50 },
+      "elements": [
+        {
+          "name": "Q1",
+          "x": 156,
+          "y": 50,
+          "width": 140,
+          "height": 60
+        },
+        {
+          "name": "Q2",
+          "x": 336,
+          "y": 50,
+          "width": 250,
+          "height": 130,
+          "initial": { "x": 30, "y": 50 },
+          "elements": [
+            {
+              "name": "Q3",
+              "x": 90,
+              "y": 50,
+              "width": 140,
+              "height": 60
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

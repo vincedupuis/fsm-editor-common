@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "initial": { "x": 40, "y": 40 },
+  "elements": [
+    {
+      "name": "A",
+      "x": 100,
+      "y": 40,
+      "width": 140,
+      "height": 60
+    },
+    {
+      "name": "Open",
+      "x": 280,
+      "y": 40,
+      "width": 140,
+      "height": 60,
+      "points": [
+        {
+          "name": "done",
+          "x": 132,
+          "y": 10
+        },
+        {
+          "name": "quit",
+          "x": 132,
+          "y": 34
+        }
+      ]
+    },
+    {
+      "name": "Closed",
+      "x": 460,
+      "y": 40,
+      "width": 140,
+      "height": 60,
+      "points": [
+        {
+          "name": "done",
+          "x": 132,
+          "y": 10
+        },
+        {
+          "name": "quit",
+          "x": 132,
+          "y": 34
+        }
+      ]
+    },
+    {
+      "name": "B",
+      "x": 640,
+      "y": 40,
+      "width": 140,
+      "height": 60
+    }
+  ]
+}

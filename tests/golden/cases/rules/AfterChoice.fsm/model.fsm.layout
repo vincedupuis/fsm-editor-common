@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "initial": { "x": 40, "y": 40 },
+  "elements": [
+    {
+      "name": "S",
+      "x": 100,
+      "y": 40,
+      "width": 426,
+      "height": 130,
+      "points": [
+        {
+          "name": "open",
+          "x": 418,
+          "y": 10
+        },
+        {
+          "name": "closed",
+          "x": 418,
+          "y": 34
+        },
+        {
+          "name": "arbitrary",
+          "x": 418,
+          "y": 58
+        },
+        {
+          "name": "static",
+          "x": 418,
+          "y": 82
+        }
+      ],
+      "initial": { "x": 30, "y": 50 },
+      "elements": [
+        {
+          "name": "A",
+          "x": 90,
+          "y": 50,
+          "width": 140,
+          "height": 60
+        },
+        {
+          "name": "c",
+          "x": 270,
+          "y": 50
+        },
+        {
+          "name": "j",
+          "x": 338,
+          "y": 50
+        },
+        {
+          "name": "k",
+          "x": 392,
+          "y": 50
+        }
+      ]
+    },
+    {
+      "name": "X",
+      "x": 566,
+      "y": 40,
+      "width": 140,
+      "height": 60
+    },
+    {
+      "name": "Y",
+      "x": 746,
+      "y": 40,
+      "width": 140,
+      "height": 60
+    }
+  ]
+}
