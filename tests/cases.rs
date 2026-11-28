@@ -6,13 +6,53 @@ use std::collections::HashMap;
 use std::fs;
 use std::path::PathBuf;
 
-use fsm_editor_common::format::read_model;
-use fsm_editor_common::model::{VertexType, machine_connection_points};
+use fsm_editor_common::format::{Problem, ReadMachine, read_model};
+use fsm_editor_common::model::{FsmModel, VertexType, machine_connection_points};
 use fsm_editor_common::validate::{SubmachineInfo, at_once, validate};
 use serde_json::{Value, json};
 
 fn cases() -> PathBuf {
     std::env::var("FSM_CASES").map(PathBuf::from).unwrap_or_else(|_| PathBuf::from("../fsm-cli/tests/cases"))
+}
+
+/// The summaries of the machines `model`'s submachine states reference, as an editor gives them: each one's `atOnce`
+/// sees into its own submachines, except those already being summarized (`visiting`).
+fn summaries(
+    model: &FsmModel,
+    read: &HashMap<&String, Result<ReadMachine, Vec<Problem>>>,
+    visiting: &mut Vec<String>,
+) -> HashMap<String, SubmachineInfo> {
+    let mut info = HashMap::new();
+    for v in &model.vertices {
+        let Some(sub) = v.submachine.as_ref().filter(|s| v.vtype == VertexType::State && !s.is_empty()) else {
+            continue;
+        };
+        let i = match read.get(sub) {
+            Some(Ok(m)) => {
+                let at_once = if visiting.contains(sub) {
+                    None
+                } else {
+                    visiting.push(sub.clone());
+                    let inner = summaries(&m.model, read, visiting);
+                    visiting.pop();
+                    Some(at_once(&m.model, &inner))
+                };
+                SubmachineInfo {
+                    found: true,
+                    name: Some(m.model.name.clone()),
+                    file: None,
+                    points: machine_connection_points(&m.model),
+                    default_entry: Some(fsm_cli::model::has_default_entry(&fsm_editor_common::validate::to_cli_model(
+                        &m.model,
+                    ))),
+                    at_once,
+                }
+            }
+            _ => SubmachineInfo::default(),
+        };
+        info.insert(sub.clone(), i);
+    }
+    info
 }
 
 #[test]
@@ -37,27 +77,7 @@ fn fsm_cli_cases() {
                     .map(|p| json!({ "line": p.line, "id": "", "severity": "error", "message": p.message }))
                     .collect(),
                 Ok(r) => {
-                    let mut info = HashMap::new();
-                    for v in &r.model.vertices {
-                        let Some(sub) = v.submachine.as_ref().filter(|s| v.vtype == VertexType::State && !s.is_empty())
-                        else {
-                            continue;
-                        };
-                        let i = match read.get(sub) {
-                            Some(Ok(m)) => SubmachineInfo {
-                                found: true,
-                                name: Some(m.model.name.clone()),
-                                file: None,
-                                points: machine_connection_points(&m.model),
-                                default_entry: Some(fsm_cli::model::has_default_entry(
-                                    &fsm_editor_common::validate::to_cli_model(&m.model),
-                                )),
-                                at_once: Some(at_once(&m.model)),
-                            },
-                            _ => SubmachineInfo::default(),
-                        };
-                        info.insert(sub.clone(), i);
-                    }
+                    let info = summaries(&r.model, &read, &mut vec![f.to_string()]);
                     validate(&r.model, &info)
                         .into_iter()
                         .map(|i| {

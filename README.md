@@ -26,7 +26,7 @@ Nothing here reads or writes a file: every function takes texts and models, and 
 | --- | --- | --- |
 | `read` | `model`, `layout` texts | the editors' model (ids, absolute places), each element's line, the layout's problem; or the model file's problems |
 | `load` | a file's text, either format | its model (an old file read as it is), name, connection points, whether it can be started by default (`defaultEntry`), what entering it leads to at once (`atOnce`: finishing, leaving through exit points, without waiting for an event), submachine files |
-| `atOnce` | `model` | `load`'s `atOnce`, for a model the editor holds |
+| `atOnce` | `model`, the submachines' summaries (as `validate`) | `load`'s `atOnce`, for a model the editor holds; given its submachines' summaries, it sees into them (`load` sees into none), so an editor can see through every level |
 | `write` | `model` | both files' texts and each element's line (the model back when writing changed it); or what the format can't hold |
 | `derivedIds` | `model` | the ids fsm-cli gives its elements (in problems and generated code's traces), by the model's ids |
 | `convert` | old files (`path`, `text`) | the new files, renames and losses, per file |

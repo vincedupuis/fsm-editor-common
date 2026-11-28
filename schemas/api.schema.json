@@ -148,7 +148,7 @@
     },
     "machineAtOnce": {
       "type": "object",
-      "description": "What entering a machine leads to at once, through completion transitions alone, without waiting for an event: entered by default, and through each of its entry points (by name). Its own submachines are not seen into.",
+      "description": "What entering a machine leads to at once, through completion transitions alone, without waiting for an event: entered by default, and through each of its entry points (by name). A submachine counts only through the atOnce given for it (load gives none: it sees into no submachine).",
       "required": ["default", "points"],
       "properties": {
         "default": { "$ref": "#/$defs/atOnce" },
@@ -282,8 +282,13 @@
         }
       },
       "atOnce": {
-        "description": "What entering a model leads to at once, as load's atOnce: for a model the editor holds.",
-        "args": { "type": "object", "required": ["model"], "properties": { "model": { "$ref": "#/$defs/model" } }, "additionalProperties": false },
+        "description": "What entering a model leads to at once, as load's atOnce: for a model the editor holds, or seeing into its submachines through the summaries given (as validate's).",
+        "args": {
+          "type": "object",
+          "required": ["model"],
+          "properties": { "model": { "$ref": "#/$defs/model" }, "submachines": { "type": "object", "additionalProperties": { "$ref": "#/$defs/submachineInfo" } } },
+          "additionalProperties": false
+        },
         "result": { "$ref": "#/$defs/machineAtOnce" }
       },
       "derivedIds": {

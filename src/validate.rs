@@ -48,10 +48,10 @@ pub struct MachineAtOnce {
     pub points: BTreeMap<String, AtOnce>,
 }
 
-/// What entering `model` leads to at once. Its own submachines are not seen into: they never count as finishing or
-/// leaving at once.
-pub fn at_once(model: &FsmModel) -> MachineAtOnce {
-    let a = validation::at_once(&to_cli_model(model), &HashMap::new());
+/// What entering `model` leads to at once. `submachines` describes the machines its submachine states reference, by
+/// href, as for `validate`: a submachine whose `at_once` isn't given never counts as finishing or leaving at once.
+pub fn at_once(model: &FsmModel, submachines: &HashMap<String, SubmachineInfo>) -> MachineAtOnce {
+    let a = validation::at_once(&to_cli_model(model), &cli_submachines(submachines));
     let one = |x: &cli::AtOnce| AtOnce { finishes: x.finishes, exits: x.exits.clone() };
     MachineAtOnce { default: one(&a.default), points: a.points.iter().map(|(k, v)| (k.clone(), one(v))).collect() }
 }
@@ -145,10 +145,8 @@ fn cli_at_once(a: &MachineAtOnce) -> cli::MachineAtOnce {
     cli::MachineAtOnce { default: one(&a.default), points: a.points.iter().map(|(k, v)| (k.clone(), one(v))).collect() }
 }
 
-/// Checks the UML 2.5.1 well-formedness rules, names and references, the text grammar and reachability.
-/// `submachines` describes the machines referenced by submachine states, by href, when known.
-pub fn validate(model: &FsmModel, submachines: &HashMap<String, SubmachineInfo>) -> Vec<Issue> {
-    let subs: HashMap<String, cli::SubmachineInfo> = submachines
+fn cli_submachines(submachines: &HashMap<String, SubmachineInfo>) -> HashMap<String, cli::SubmachineInfo> {
+    submachines
         .iter()
         .map(|(href, i)| {
             (
@@ -170,8 +168,13 @@ pub fn validate(model: &FsmModel, submachines: &HashMap<String, SubmachineInfo>)
                 },
             )
         })
-        .collect();
-    validation::validate(&to_cli_model(model), &subs)
+        .collect()
+}
+
+/// Checks the UML 2.5.1 well-formedness rules, names and references, the text grammar and reachability.
+/// `submachines` describes the machines referenced by submachine states, by href, when known.
+pub fn validate(model: &FsmModel, submachines: &HashMap<String, SubmachineInfo>) -> Vec<Issue> {
+    validation::validate(&to_cli_model(model), &cli_submachines(submachines))
         .into_iter()
         .map(|i| Issue {
             id: i.id,

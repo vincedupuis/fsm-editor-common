@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "name": "Wraps",
+  "type": "behavioral",
+  "initial": { "target": "W" },
+  "elements": [
+    {
+      "name": "W",
+      "type": "state",
+      "submachine": "Done.fsm",
+      "transitions": [
+        { "type": "external", "target": "final1*" }
+      ]
+    },
+    { "name": "final1*", "type": "final" }
+  ]
+}

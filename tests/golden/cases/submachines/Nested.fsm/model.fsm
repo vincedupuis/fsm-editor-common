@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "name": "Nested",
+  "type": "behavioral",
+  "initial": { "target": "A" },
+  "elements": [
+    {
+      "name": "A",
+      "type": "state",
+      "transitions": [
+        { "type": "external", "trigger": "e", "target": "Inner" }
+      ]
+    },
+    {
+      "name": "Inner",
+      "type": "state",
+      "submachine": "Wraps.fsm",
+      "transitions": [
+        { "type": "external", "target": "Inner" }
+      ]
+    }
+  ]
+}

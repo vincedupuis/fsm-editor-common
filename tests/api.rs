@@ -45,6 +45,9 @@ fn requests() -> Vec<Value> {
     let again = r#"{ "version": 1, "name": "Again", "type": "behavioral", "initial": { "target": "S" }, "elements": [{ "name": "S", "type": "state", "submachine": "Leaves.fsm", "points": [{ "name": "out", "type": "exitPoint", "transitions": [{ "type": "external", "target": "S" }] }] }] }"#;
     let leaves_loaded = ask("load", json!({ "model": leaves }))["result"].clone();
     let again_model = ask("read", json!({ "model": again }))["result"]["model"].clone();
+    // A machine that leaves at once only because its own submachine does (Leaves.fsm).
+    let wraps = r#"{ "version": 1, "name": "Wraps", "type": "behavioral", "points": [{ "name": "out", "type": "exitPoint" }], "initial": { "target": "W" }, "elements": [{ "name": "W", "type": "state", "submachine": "Leaves.fsm", "points": [{ "name": "out", "type": "exitPoint", "transitions": [{ "type": "external", "target": "Wraps.out" }] }] }] }"#;
+    let wraps_model = ask("read", json!({ "model": wraps }))["result"]["model"].clone();
     let mut id = 0;
     let mut req = |fun: &str, args: Value| {
         id += 1;
@@ -117,6 +120,13 @@ fn requests() -> Vec<Value> {
         req(
             "validate",
             json!({ "model": again_model, "submachines": {
+            "Leaves.fsm": { "found": true, "name": "Leaves", "points": leaves_loaded["points"], "atOnce": leaves_loaded["atOnce"] }
+        } }),
+        ),
+        req("atOnce", json!({ "model": wraps_model })),
+        req(
+            "atOnce",
+            json!({ "model": wraps_model, "submachines": {
             "Leaves.fsm": { "found": true, "name": "Leaves", "points": leaves_loaded["points"], "atOnce": leaves_loaded["atOnce"] }
         } }),
         ),

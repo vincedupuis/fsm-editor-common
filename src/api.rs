@@ -195,7 +195,7 @@ fn run(function: &str, a: Args) -> Result<String, String> {
                     "name": model.name,
                     "points": machine_connection_points(&model),
                     "defaultEntry": fsm_cli::model::has_default_entry(&crate::validate::to_cli_model(&model)),
-                    "atOnce": crate::validate::at_once(&model),
+                    "atOnce": crate::validate::at_once(&model, &HashMap::new()),
                     "submachines": submachine_files(&model, old),
                     "old": old,
                     "model": model,
@@ -203,8 +203,12 @@ fn run(function: &str, a: Args) -> Result<String, String> {
                 Err(e) => json!({ "error": e }),
             }
         }
-        // What entering the model leads to at once, as load gives it (for a model the editor holds).
-        "atOnce" => json!(crate::validate::at_once(&args::<ModelArg>(a)?.model)),
+        // What entering the model leads to at once, as load gives it (for a model the editor holds), or seeing into
+        // its submachines when their summaries are given.
+        "atOnce" => {
+            let a: ValidateArgs = args(a)?;
+            json!(crate::validate::at_once(&a.model, &a.submachines))
+        }
         // Of the model as written: generated names given first.
         "derivedIds" => {
             let mut model = args::<ModelArg>(a)?.model;
