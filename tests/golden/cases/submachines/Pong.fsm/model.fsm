@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "name": "Pong",
+  "type": "behavioral",
+  "initial": { "target": "UsesPing" },
+  "elements": [
+    { "name": "UsesPing", "type": "state", "submachine": "Ping.fsm" }
+  ]
+}

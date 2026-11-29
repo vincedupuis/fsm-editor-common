@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "name": "Forks",
+  "type": "behavioral",
+  "initial": { "target": "A" },
+  "elements": [
+    {
+      "name": "A",
+      "type": "state",
+      "transitions": [
+        { "type": "external", "trigger": "cousins", "target": "cousinsFork" },
+        { "type": "external", "trigger": "nested", "target": "nestedFork" },
+        { "type": "external", "trigger": "good", "target": "goodFork" }
+      ]
+    },
+    {
+      "name": "cousinsFork",
+      "type": "fork",
+      "transitions": [
+        { "type": "external", "target": "P1" },
+        { "type": "external", "target": "Q1" }
+      ]
+    },
+    {
+      "name": "nestedFork",
+      "type": "fork",
+      "transitions": [
+        { "type": "external", "target": "P" },
+        { "type": "external", "target": "P1" }
+      ]
+    },
+    {
+      "name": "goodFork",
+      "type": "fork",
+      "transitions": [
+        { "type": "external", "target": "R1" },
+        { "type": "external", "target": "S1" }
+      ]
+    },
+    {
+      "name": "P",
+      "type": "state",
+      "transitions": [
+        { "type": "external", "trigger": "q", "target": "Q" }
+      ],
+      "initial": { "target": "P1" },
+      "elements": [
+        {
+          "name": "P1",
+          "type": "state",
+          "transitions": [
+            { "type": "external", "target": "cousinsJoin" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Q",
+      "type": "state",
+      "initial": { "target": "Q1" },
+      "elements": [
+        {
+          "name": "Q1",
+          "type": "state",
+          "transitions": [
+            { "type": "external", "target": "cousinsJoin" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "cousinsJoin",
+      "type": "join",
+      "transitions": [
+        { "type": "external", "target": "A" }
+      ]
+    },
+    {
+      "name": "O",
+      "type": "state",
+      "regions": [
+        {
+          "name": "R",
+          "initial": { "target": "R1" },
+          "elements": [
+            { "name": "R1", "type": "state" }
+          ]
+        },
+        {
+          "name": "S",
+          "initial": { "target": "S1" },
+          "elements": [
+            { "name": "S1", "type": "state" }
+          ]
+        }
+      ]
+    }
+  ]
+}

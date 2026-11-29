@@ -16,26 +16,32 @@ fn cases() -> PathBuf {
 }
 
 /// The summaries of the machines `model`'s submachine states reference, as an editor gives them: each one's `atOnce`
-/// sees into its own submachines, except those already being summarized (`visiting`).
+/// sees into its own submachines, except those already being summarized (`visiting`, from the machine validated down
+/// to `model`), and it is `recursive` when it leads back to one of those. Also gives the machines of `visiting` reached.
 fn summaries(
     model: &FsmModel,
     read: &HashMap<&String, Result<ReadMachine, Vec<Problem>>>,
     visiting: &mut Vec<String>,
-) -> HashMap<String, SubmachineInfo> {
+) -> (HashMap<String, SubmachineInfo>, Vec<String>) {
     let mut info = HashMap::new();
+    let mut reached = Vec::new();
     for v in &model.vertices {
         let Some(sub) = v.submachine.as_ref().filter(|s| v.vtype == VertexType::State && !s.is_empty()) else {
             continue;
         };
         let i = match read.get(sub) {
             Some(Ok(m)) => {
-                let at_once = if visiting.contains(sub) {
-                    None
+                let (at_once, recursive) = if visiting.contains(sub) {
+                    reached.push(sub.clone());
+                    (None, true)
                 } else {
                     visiting.push(sub.clone());
-                    let inner = summaries(&m.model, read, visiting);
+                    let (inner, back) = summaries(&m.model, read, visiting);
                     visiting.pop();
-                    Some(at_once(&m.model, &inner))
+                    let back: Vec<String> = back.into_iter().filter(|k| visiting.contains(k)).collect();
+                    let recursive = !back.is_empty();
+                    reached.extend(back);
+                    (Some(at_once(&m.model, &inner)), recursive)
                 };
                 SubmachineInfo {
                     found: true,
@@ -46,13 +52,14 @@ fn summaries(
                         &m.model,
                     ))),
                     at_once,
+                    recursive,
                 }
             }
             _ => SubmachineInfo::default(),
         };
         info.insert(sub.clone(), i);
     }
-    info
+    (info, reached)
 }
 
 #[test]
@@ -77,7 +84,7 @@ fn fsm_cli_cases() {
                     .map(|p| json!({ "line": p.line, "id": "", "severity": "error", "message": p.message }))
                     .collect(),
                 Ok(r) => {
-                    let info = summaries(&r.model, &read, &mut vec![f.to_string()]);
+                    let (info, _) = summaries(&r.model, &read, &mut vec![f.to_string()]);
                     validate(&r.model, &info)
                         .into_iter()
                         .map(|i| {

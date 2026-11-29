@@ -30,7 +30,7 @@ Nothing here reads or writes a file: every function takes texts and models, and 
 | `write` | `model` | both files' texts and each element's line (the model back when writing changed it); or what the format can't hold |
 | `derivedIds` | `model` | the ids fsm-cli gives its elements (in problems and generated code's traces), by the model's ids |
 | `convert` | old files (`path`, `text`) | the new files, renames and losses, per file |
-| `validate` | `model`, the submachines' summaries (`load`'s `name`, `points`, `defaultEntry`, `atOnce`) | problems by element id |
+| `validate` | `model`, the submachines' summaries (`load`'s `name`, `points`, `defaultEntry`, `atOnce`, and `recursive`: the submachine leads back to this machine) | problems by element id |
 | `checkText` | `kind`, `text` | the normalized text, or the message |
 | `compare` | `older`, `newer` | the changes, with their descriptions |
 | `keys` | `model` | the id of each element by the key `compare` matches it by |

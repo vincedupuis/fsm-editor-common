@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "name": "AfterStart",
+  "type": "behavioral",
+  "points": [
+    {
+      "name": "in",
+      "type": "entryPoint",
+      "transitions": [
+        { "type": "local", "target": "fromPoint" }
+      ]
+    }
+  ],
+  "initial": { "target": "start" },
+  "elements": [
+    {
+      "name": "start",
+      "type": "junction",
+      "transitions": [
+        { "type": "external", "guard": "a()", "target": "A" },
+        { "type": "external", "guard": "b()", "target": "B" }
+      ]
+    },
+    {
+      "name": "fromPoint",
+      "type": "junction",
+      "transitions": [
+        { "type": "external", "guard": "a()", "target": "A" },
+        { "type": "external", "guard": "b()", "target": "B" }
+      ]
+    },
+    {
+      "name": "A",
+      "type": "state",
+      "transitions": [
+        { "type": "external", "trigger": "h", "target": "H.history" },
+        { "type": "external", "trigger": "f", "target": "fork" }
+      ]
+    },
+    {
+      "name": "B",
+      "type": "state",
+      "transitions": [
+        { "type": "external", "trigger": "g", "target": "A" }
+      ]
+    },
+    {
+      "name": "H",
+      "type": "state",
+      "initial": { "target": "H1" },
+      "history": { "target": "byDefault" },
+      "elements": [
+        {
+          "name": "byDefault",
+          "type": "junction",
+          "transitions": [
+            { "type": "external", "guard": "a()", "target": "H1" },
+            { "type": "external", "guard": "b()", "target": "H2" }
+          ]
+        },
+        {
+          "name": "H1",
+          "type": "state",
+          "initial": { "target": "safe" },
+          "elements": [
+            {
+              "name": "safe",
+              "type": "junction",
+              "transitions": [
+                { "type": "external", "guard": "a()", "target": "H11" },
+                { "type": "external", "guard": "else", "target": "H12" }
+              ]
+            },
+            { "name": "H11", "type": "state" },
+            { "name": "H12", "type": "state" }
+          ]
+        },
+        { "name": "H2", "type": "state" }
+      ]
+    },
+    {
+      "name": "fork",
+      "type": "fork",
+      "transitions": [
+        { "type": "external", "target": "P1" },
+        { "type": "external", "target": "Q1" }
+      ]
+    },
+    {
+      "name": "O",
+      "type": "state",
+      "regions": [
+        {
+          "name": "P",
+          "initial": { "target": "P1" },
+          "elements": [
+            {
+              "name": "P1",
+              "type": "state",
+              "transitions": [
+                { "type": "external", "target": "join" }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Q",
+          "initial": { "target": "Q1" },
+          "elements": [
+            {
+              "name": "Q1",
+              "type": "state",
+              "transitions": [
+                { "type": "external", "target": "join" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "join",
+      "type": "join",
+      "transitions": [
+        { "type": "external", "target": "afterJoin" }
+      ]
+    },
+    {
+      "name": "afterJoin",
+      "type": "junction",
+      "transitions": [
+        { "type": "external", "guard": "a()", "target": "A" },
+        { "type": "external", "guard": "b()", "target": "B" }
+      ]
+    }
+  ]
+}

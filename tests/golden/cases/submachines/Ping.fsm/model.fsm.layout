@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "initial": { "x": 40, "y": 40 },
+  "elements": [
+    {
+      "name": "UsesPong",
+      "x": 100,
+      "y": 40,
+      "width": 140,
+      "height": 60
+    }
+  ]
+}

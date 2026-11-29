@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "points": [
+    {
+      "name": "in",
+      "x": 2106,
+      "y": 40
+    }
+  ],
+  "initial": { "x": 40, "y": 40 },
+  "elements": [
+    {
+      "name": "start",
+      "x": 100,
+      "y": 40
+    },
+    {
+      "name": "fromPoint",
+      "x": 154,
+      "y": 40
+    },
+    {
+      "name": "A",
+      "x": 208,
+      "y": 40,
+      "width": 140,
+      "height": 60
+    },
+    {
+      "name": "B",
+      "x": 388,
+      "y": 40,
+      "width": 140,
+      "height": 60
+    },
+    {
+      "name": "H",
+      "x": 568,
+      "y": 40,
+      "width": 894,
+      "height": 200,
+      "initial": { "x": 30, "y": 50 },
+      "history": { "x": 90, "y": 50 },
+      "elements": [
+        {
+          "name": "byDefault",
+          "x": 156,
+          "y": 50
+        },
+        {
+          "name": "H1",
+          "x": 210,
+          "y": 50,
+          "width": 484,
+          "height": 130,
+          "initial": { "x": 30, "y": 50 },
+          "elements": [
+            {
+              "name": "safe",
+              "x": 90,
+              "y": 50
+            },
+            {
+              "name": "H11",
+              "x": 144,
+              "y": 50,
+              "width": 140,
+              "height": 60
+            },
+            {
+              "name": "H12",
+              "x": 324,
+              "y": 50,
+              "width": 140,
+              "height": 60
+            }
+          ]
+        },
+        {
+          "name": "H2",
+          "x": 734,
+          "y": 50,
+          "width": 140,
+          "height": 60
+        }
+      ]
+    },
+    {
+      "name": "fork",
+      "x": 1502,
+      "y": 40,
+      "width": 90,
+      "height": 8
+    },
+    {
+      "name": "O",
+      "x": 1632,
+      "y": 40,
+      "width": 250,
+      "height": 210,
+      "regions": [
+        {
+          "name": "P",
+          "initial": { "x": 30, "y": 50 },
+          "elements": [
+            {
+              "name": "P1",
+              "x": 90,
+              "y": 50,
+              "width": 140,
+              "height": 60
+            }
+          ]
+        },
+        {
+          "name": "Q",
+          "initial": { "x": 30, "y": 130 },
+          "elements": [
+            {
+              "name": "Q1",
+              "x": 90,
+              "y": 130,
+              "width": 140,
+              "height": 60
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "join",
+      "x": 1922,
+      "y": 40,
+      "width": 90,
+      "height": 8
+    },
+    {
+      "name": "afterJoin",
+      "x": 2052,
+      "y": 40
+    }
+  ]
+}

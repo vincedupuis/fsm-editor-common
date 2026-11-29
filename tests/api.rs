@@ -130,6 +130,12 @@ fn requests() -> Vec<Value> {
             "Leaves.fsm": { "found": true, "name": "Leaves", "points": leaves_loaded["points"], "atOnce": leaves_loaded["atOnce"] }
         } }),
         ),
+        req(
+            "validate",
+            json!({ "model": wraps_model, "submachines": {
+            "Leaves.fsm": { "found": true, "name": "Leaves", "points": leaves_loaded["points"], "recursive": true }
+        } }),
+        ),
     ]
 }
 

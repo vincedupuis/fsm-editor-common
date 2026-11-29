@@ -25,6 +25,9 @@ pub struct SubmachineInfo {
     /// What entering it leads to at once (load's atOnce); unknown counts as nothing.
     #[serde(default, rename = "atOnce", skip_serializing_if = "Option::is_none")]
     pub at_once: Option<MachineAtOnce>,
+    /// It uses, directly or through other machines, the machine being validated; unknown counts as false.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub recursive: bool,
 }
 
 /// What entering a machine leads to at once, through completion transitions alone, without waiting for an event:
@@ -165,6 +168,7 @@ fn cli_submachines(submachines: &HashMap<String, SubmachineInfo>) -> HashMap<Str
                         .collect(),
                     default_entry: i.default_entry.unwrap_or(true),
                     at_once: i.at_once.as_ref().map(cli_at_once).unwrap_or_default(),
+                    recursive: i.recursive,
                 },
             )
         })

@@ -133,7 +133,8 @@
         "file": { "type": "string" },
         "points": { "type": "array", "items": { "$ref": "#/$defs/connectionPoint" } },
         "defaultEntry": { "type": "boolean", "description": "The machine can be started by default: an initial pseudostate in every top-level region (load's defaultEntry). Left out, it counts as true." },
-        "atOnce": { "$ref": "#/$defs/machineAtOnce", "description": "What entering the machine leads to at once (load's atOnce). Left out, nothing." }
+        "atOnce": { "$ref": "#/$defs/machineAtOnce", "description": "What entering the machine leads to at once (load's atOnce). Left out, nothing." },
+        "recursive": { "type": "boolean", "description": "The machine uses, directly or through other machines, the machine being validated (a submachine that would contain itself). Left out, false." }
       },
       "additionalProperties": false
     },
