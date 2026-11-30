@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "name": "LeavingConflicts",
+  "type": "behavioral",
+  "documentation": "One event in two regions of O without guards, one transition leaving O and the other staying in its region: only one can fire. Errors on e, f and g; h has a guard, and on k neither leaves O.",
+  "initial": { "target": "O" },
+  "elements": [
+    {
+      "name": "Out",
+      "type": "state",
+      "transitions": [
+        { "type": "external", "trigger": "back", "target": "O" }
+      ]
+    },
+    {
+      "name": "O",
+      "type": "state",
+      "points": [
+        {
+          "name": "out",
+          "type": "exitPoint",
+          "transitions": [
+            { "type": "external", "target": "Out" }
+          ]
+        }
+      ],
+      "regions": [
+        {
+          "name": "left",
+          "initial": { "target": "A" },
+          "elements": [
+            {
+              "name": "A",
+              "type": "state",
+              "transitions": [
+                { "type": "external", "trigger": "e", "target": "Out" },
+                { "type": "external", "trigger": "f", "target": "O" },
+                { "type": "external", "trigger": "g", "target": "O.out" },
+                { "type": "external", "trigger": "h", "guard": "ok()", "target": "Out" },
+                { "type": "external", "trigger": "k", "target": "A2" }
+              ]
+            },
+            { "name": "A2", "type": "state" }
+          ]
+        },
+        {
+          "name": "right",
+          "initial": { "target": "B" },
+          "elements": [
+            {
+              "name": "B",
+              "type": "state",
+              "transitions": [
+                { "type": "external", "trigger": "e", "target": "B2" },
+                { "type": "internal", "trigger": "f" },
+                { "type": "external", "trigger": "g", "target": "B2" },
+                { "type": "external", "trigger": "h", "target": "B2" },
+                { "type": "external", "trigger": "k", "target": "B2" }
+              ]
+            },
+            { "name": "B2", "type": "state" }
+          ]
+        }
+      ]
+    }
+  ]
+}
