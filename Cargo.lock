@@ -121,7 +121,7 @@ dependencies = [
 
 [[package]]
 name = "fsm-editor-common"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "boon",
  "fsm-cli",
