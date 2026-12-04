@@ -55,6 +55,7 @@
           "type": "choice",
           "transitions": [
             { "type": "external", "guard": "g()", "target": "j" },
+            { "type": "external", "guard": "h()", "target": "E.in" },
             { "type": "external", "guard": "else", "target": "k" }
           ]
         },
@@ -77,6 +78,31 @@
       ]
     },
     { "name": "X", "type": "state" },
-    { "name": "Y", "type": "state" }
+    { "name": "Y", "type": "state" },
+    {
+      "name": "E",
+      "type": "state",
+      "points": [
+        {
+          "name": "in",
+          "type": "entryPoint",
+          "transitions": [
+            { "type": "local", "target": "m" }
+          ]
+        }
+      ],
+      "elements": [
+        {
+          "name": "m",
+          "type": "junction",
+          "transitions": [
+            { "type": "external", "guard": "x()", "target": "E1" },
+            { "type": "external", "guard": "y()", "target": "E2" }
+          ]
+        },
+        { "name": "E1", "type": "state" },
+        { "name": "E2", "type": "state" }
+      ]
+    }
   ]
 }
