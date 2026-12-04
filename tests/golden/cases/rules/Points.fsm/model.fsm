@@ -18,7 +18,8 @@
       "name": "Simple",
       "type": "state",
       "transitions": [
-        { "type": "external", "trigger": "go", "target": "C" }
+        { "type": "external", "trigger": "go", "target": "C" },
+        { "type": "external", "trigger": "restart", "target": "Points.start" }
       ],
       "points": [
         { "name": "in", "type": "entryPoint" }
