@@ -27,6 +27,13 @@
       "y": 40,
       "width": 250,
       "height": 130,
+      "points": [
+        {
+          "name": "in",
+          "x": -8,
+          "y": 10
+        }
+      ],
       "initial": { "x": 30, "y": 50 },
       "elements": [
         {

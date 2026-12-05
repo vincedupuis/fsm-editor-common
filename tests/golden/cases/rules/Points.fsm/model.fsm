@@ -37,7 +37,8 @@
           "type": "entryPoint",
           "transitions": [
             { "type": "local", "target": "Simple" },
-            { "type": "external", "target": "Inner" }
+            { "type": "external", "target": "Inner" },
+            { "type": "local", "target": "C.out" }
           ]
         },
         {

@@ -36,7 +36,17 @@
       "type": "state",
       "transitions": [
         { "type": "local", "trigger": "x", "target": "C." },
-        { "type": "local", "trigger": "y", "target": "Inner" }
+        { "type": "local", "trigger": "y", "target": "Inner" },
+        { "type": "local", "trigger": "z", "target": "C.in" }
+      ],
+      "points": [
+        {
+          "name": "in",
+          "type": "entryPoint",
+          "transitions": [
+            { "type": "local", "target": "Inner" }
+          ]
+        }
       ],
       "initial": { "target": "Inner" },
       "elements": [
