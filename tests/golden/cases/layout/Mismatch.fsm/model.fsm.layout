@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "points": [
+    {
+      "name": "p",
+      "x": -8,
+      "y": 40
+    }
+  ],
+  "initial": { "x": 480, "y": 40 },
+  "elements": [
+    {
+      "name": "A",
+      "x": 40,
+      "y": 40,
+      "width": 250,
+      "height": 130,
+      "transitions": [
+        {
+          "trigger": "go",
+          "target": "B",
+          "label": { "x": 0, "y": -10 }
+        }
+      ],
+      "regions": [
+        {
+          "name": "r1",
+          "initial": { "x": 30, "y": 50 },
+          "elements": [
+            {
+              "name": "X",
+              "x": 90,
+              "y": 50,
+              "width": 140,
+              "height": 60
+            }
+          ]
+        },
+        {
+          "name": "r2"
+        }
+      ]
+    },
+    {
+      "name": "B",
+      "x": 300,
+      "y": 40,
+      "width": 140,
+      "height": 60
+    },
+    {
+      "name": "D",
+      "x": 40,
+      "y": 300,
+      "width": 140,
+      "height": 60,
+      "regions": [
+        {
+          "name": "d1"
+        },
+        {
+          "name": "d2"
+        }
+      ]
+    },
+    {
+      "name": "c",
+      "x": 200,
+      "y": 200
+    }
+  ]
+}

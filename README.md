@@ -1,6 +1,6 @@
 # fsm-editor-common
 
-The file services of FSM Editor's three editions (VS Code, Visual Studio, JetBrains), written once in Rust: reading and writing a state machine's two files (`X.fsm`, the model, and `X.fsm.layout`, the drawing), converting the XMI files of earlier versions, validation, the text grammar's checks, comparing and merging two versions, and code generation. The `.fsm` format, its reader, validator, grammar and the code generator are [fsm-cli](https://github.com/vincedupuis/fsm-cli)'s, used as a library; the layout file's format is this repo's (`schemas/fsm-layout.schema.json`).
+The file services of FSM Editor's three editions (VS Code, Visual Studio, JetBrains), written once in Rust: reading and writing a state machine's two files (`X.fsm`, the model, and `X.fsm.layout`, the drawing), converting the XMI files of earlier versions, validation, the text grammar's checks, comparing and merging two versions, code generation, and the drawing exported as an image. The `.fsm` and `.fsm.layout` formats, their readers, the validator, the grammar, the code generator and the drawing are [fsm-cli](https://github.com/vincedupuis/fsm-cli)'s, used as a library.
 
 Nothing here reads or writes a file: every function takes texts and models, and gives texts and models.
 
@@ -37,6 +37,7 @@ Nothing here reads or writes a file: every function takes texts and models, and 
 | `splitConflicts` | a text with Git's conflict markers | its two sides |
 | `adopt` | `result`, `source`, `keys` | the result with that element as `source` has it |
 | `generate` | fsm-cli's WebAssembly request | fsm-cli's response |
+| `render` | `model`, `format` (`svg`, the default, or `png`) | the drawing of `fsm export` for the files `write` gives: `svg`, the document, or `png`, the image in base64 (twice the SVG's size, in fsm-cli's font: the same image everywhere; the sidecar only, the WebAssembly module's host draws the SVG as an image itself) |
 | `isOldFormat`, `hasConflictMarkers`, `version` | | |
 
 ## Building

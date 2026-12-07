@@ -3,9 +3,11 @@
 #   Visual Studio and JetBrains editions run (`fsm-editor-common serve`);
 # - fsm-editor-common-<version>.wasm: the library as a WebAssembly module, which the VS Code edition runs;
 # - fsm-editor-common-templates-<version>.tar.gz: fsm-cli's bundled templates (templates/), of the version below;
-# - fsm-editor-common-schemas-<version>.tar.gz (schemas/): the model file's (fsm-cli's fsm.schema.json), the layout
-#   file's and the interface's (api.schema.json);
-# - fsm-editor-common-api-cases-<version>.tar.gz (api-cases/): requests and answers each edition replays.
+# - fsm-editor-common-schemas-<version>.tar.gz (schemas/): the model and layout files' (fsm-cli's fsm.schema.json and
+#   fsm-layout.schema.json) and the interface's (api.schema.json);
+# - fsm-editor-common-api-cases-<version>.tar.gz (api-cases/): requests and answers each edition replays;
+# - fsm-editor-common-fonts-<version>.tar.gz (fonts/): fsm-cli's PNG font (the .ttf files and OFL.txt), which the
+#   WebAssembly module's host puts in the SVG it draws as a PNG, as the sidecar's PNG has it.
 # fsm-cli is checked out beside this repo at FSM_CLI_VERSION (Cargo.toml uses it by path: ../fsm-cli).
 name: Release
 
@@ -121,7 +123,7 @@ jobs:
         working-directory: fsm-editor-common
         run: cargo rustc --lib --crate-type cdylib --profile wasm --target wasm32-unknown-unknown --locked
 
-      - name: Package the module, the templates, the schemas and the interface's cases
+      - name: Package the module, the templates, the schemas, the interface's cases and the font
         run: |
           version=${GITHUB_REF_NAME#v}
           mkdir -p "$RUNNER_TEMP/dist" "$RUNNER_TEMP/schemas"
@@ -130,6 +132,7 @@ jobs:
           cp fsm-cli/schemas/*.json fsm-editor-common/schemas/*.json "$RUNNER_TEMP/schemas"
           tar czf "$RUNNER_TEMP/dist/fsm-editor-common-schemas-$version.tar.gz" -C "$RUNNER_TEMP" schemas
           tar czf "$RUNNER_TEMP/dist/fsm-editor-common-api-cases-$version.tar.gz" -C fsm-editor-common api-cases
+          tar czf "$RUNNER_TEMP/dist/fsm-editor-common-fonts-$version.tar.gz" -C fsm-cli fonts/OFL.txt $(cd fsm-cli && ls fonts/*.ttf)
 
       - uses: actions/upload-artifact@v7
         with:

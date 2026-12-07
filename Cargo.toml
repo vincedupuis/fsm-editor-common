@@ -23,9 +23,14 @@ path = "src/main.rs"
 [dependencies]
 # fsm-cli as a library: the .fsm reader, the validator, the grammar and code generation. A path during development;
 # a git tag once fsm-cli is released.
-fsm-cli = { path = "../fsm-cli" }
+fsm-cli = { path = "../fsm-cli", default-features = false }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = { version = "1.0.154", features = ["preserve_order", "raw_value"] }
+
+# The PNG drawing (fsm-cli's `png` feature: resvg and its font) in the sidecar only: the WebAssembly module's host
+# draws the SVG as an image itself, with its own fonts (resvg would double the module's size).
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+fsm-cli = { path = "../fsm-cli", default-features = false, features = ["png"] }
 
 [profile.release]
 lto = true

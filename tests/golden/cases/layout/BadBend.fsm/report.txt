@@ -1,0 +1,2 @@
+placed 2
+layout problem line 9: Missing field 'y' in a bend point.

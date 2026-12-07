@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "name": "Mismatch",
+  "type": "behavioral",
+  "points": [
+    {
+      "name": "p",
+      "type": "entryPoint",
+      "transitions": [
+        { "type": "local", "target": "A" }
+      ]
+    }
+  ],
+  "initial": { "target": "A" },
+  "elements": [
+    {
+      "name": "A",
+      "type": "state",
+      "transitions": [
+        { "type": "external", "trigger": "go", "target": "B" },
+        { "type": "external", "trigger": "d", "target": "D" }
+      ],
+      "regions": [
+        {
+          "name": "r1",
+          "initial": { "target": "X" },
+          "elements": [
+            { "name": "X", "type": "state" }
+          ]
+        },
+        { "name": "r2" }
+      ]
+    },
+    {
+      "name": "B",
+      "type": "state",
+      "transitions": [
+        { "type": "external", "trigger": "x", "target": "c" }
+      ]
+    },
+    {
+      "name": "D",
+      "type": "state",
+      "regions": [
+        { "name": "d1" },
+        { "name": "d2" }
+      ]
+    },
+    {
+      "name": "c",
+      "type": "choice",
+      "transitions": [
+        { "type": "external", "guard": "else", "target": "B" }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 //! The files written for many machines, against `tests/golden/`: each machine read and written again (the examples,
-//! with their layout files and without, and every `.fsm` file of fsm-cli's cases: `FSM_CASES`, else
-//! `../fsm-cli/tests/cases`), and the old (XMI) files converted, alone and together, with what converting reports
+//! with their layout files and without, and every `.fsm` file of fsm-cli's cases, with its layout file when it has
+//! one: `FSM_CASES`, else `../fsm-cli/tests/cases`), and the old (XMI) files converted, alone and together, with what converting reports
 //! (the old examples, and `fixtures/old-edges`: broken structure, colors and groups edited by hand, region ids used
 //! again, infinite coordinates, a file earlier versions changed on every save…). Each converted machine, read and
 //! written again, must stay the same.
@@ -101,7 +101,9 @@ fn golden_files() {
     dirs.sort();
     for d in dirs {
         for f in fsm_files(&d) {
-            write(&mut out, &format!("cases/{}/{}", name(&d), name(&f)), &fs::read_to_string(&f).unwrap(), None);
+            let layout = fs::read_to_string(format!("{}.layout", f.display())).ok();
+            let job = format!("cases/{}/{}", name(&d), name(&f));
+            write(&mut out, &job, &fs::read_to_string(&f).unwrap(), layout.as_deref());
         }
     }
     let old = fsm_files(&fixtures.join("old"));

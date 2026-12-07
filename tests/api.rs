@@ -136,6 +136,10 @@ fn requests() -> Vec<Value> {
             "Leaves.fsm": { "found": true, "name": "Leaves", "points": leaves_loaded["points"], "recursive": true }
         } }),
         ),
+        req("render", json!({ "model": read })),
+        req("render", json!({ "model": order_model, "format": "svg" })),
+        req("render", json!({ "model": cannot })),
+        req("render", json!({ "model": read, "format": "pdf" })),
     ]
 }
 
@@ -158,6 +162,21 @@ fn api_cases() {
         assert_eq!(got, want);
     }
     assert_eq!(text.lines().count(), expected.lines().count());
+}
+
+/// What `fsm export` draws for the files written, and the PNG (not among the cases: its bytes are a long text).
+#[test]
+fn render() {
+    let model = ask(
+        "read",
+        json!({ "model": example("MediaPlayer.fsm"), "layout": example("MediaPlayer.fsm.layout") }),
+    )["result"]["model"]
+        .clone();
+    let svg = ask("render", json!({ "model": model }))["result"]["svg"].as_str().unwrap().to_string();
+    let drawn = fsm_cli::svg::draw(&example("MediaPlayer.fsm"), Some(&example("MediaPlayer.fsm.layout"))).unwrap();
+    assert_eq!(svg, drawn);
+    let png = ask("render", json!({ "model": model, "format": "png" }))["result"]["png"].as_str().unwrap().to_string();
+    assert!(png.starts_with("iVBORw0KGgo"), "a PNG's signature, base64: {}", &png[..20]);
 }
 
 /// Every case's request and answer, and each function's arguments and result, as `schemas/api.schema.json` says.

@@ -1,14 +1,16 @@
 //! The reader and validator against fsm-cli's test cases (`FSM_CASES`, else `../fsm-cli/tests/cases`): the same
 //! problems, at the same lines, with the same ids. fsm-cli's own messages about files it can't read (a missing
-//! submachine file, one that isn't valid) are its loader's: a submachine is then reported as not found.
+//! submachine file, one that isn't valid) are its loader's: a submachine is then reported as not found. A layout
+//! file's warnings are fsm-cli's layout reader's, on this crate's model of its machine.
 
 use std::collections::HashMap;
 use std::fs;
 use std::path::PathBuf;
 
+use fsm_cli::layout::read_layout;
 use fsm_editor_common::format::{Problem, ReadMachine, read_model};
 use fsm_editor_common::model::{FsmModel, VertexType, machine_connection_points};
-use fsm_editor_common::validate::{SubmachineInfo, at_once, validate};
+use fsm_editor_common::validate::{SubmachineInfo, at_once, to_cli_model, validate};
 use serde_json::{Value, json};
 
 fn cases() -> PathBuf {
@@ -78,6 +80,21 @@ fn fsm_cli_cases() {
             expected.keys().map(|f| (f, fs::read_to_string(dir.join(f)).unwrap())).collect();
         let read: HashMap<&String, _> = texts.iter().map(|(f, t)| (*f, read_model(t))).collect();
         for (f, list) in &expected {
+            if let Some(model_file) = f.strip_suffix(".layout") {
+                // A layout file: fsm-cli's reader on this crate's model of the machine beside it.
+                let Some(Ok(r)) = read.iter().find(|(k, _)| k.as_str() == model_file).map(|(_, r)| r) else {
+                    panic!("{}/{f}: no machine beside it", dir.display());
+                };
+                let layout = read_layout(&to_cli_model(&r.model), Some(&texts[f]));
+                let found: Vec<Value> = layout
+                    .problems
+                    .iter()
+                    .chain(&layout.warnings)
+                    .map(|p| json!({ "line": p.line, "id": "", "severity": "warning", "message": p.message }))
+                    .collect();
+                assert_eq!(&found, list.as_array().unwrap(), "{}/{f}", dir.display());
+                continue;
+            }
             let found: Vec<Value> = match &read[f] {
                 Err(problems) => problems
                     .iter()

@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "name": "TextNumber",
+  "type": "behavioral",
+  "initial": { "target": "A" },
+  "elements": [
+    { "name": "A", "type": "state" }
+  ]
+}

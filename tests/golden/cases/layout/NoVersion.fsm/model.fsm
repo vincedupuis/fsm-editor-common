@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "name": "NoVersion",
+  "type": "behavioral",
+  "initial": { "target": "A" },
+  "elements": [
+    { "name": "A", "type": "state" }
+  ]
+}

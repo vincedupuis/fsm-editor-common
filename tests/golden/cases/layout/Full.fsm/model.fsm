@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "name": "Full",
+  "type": "behavioral",
+  "points": [
+    {
+      "name": "p",
+      "type": "entryPoint",
+      "transitions": [
+        { "type": "local", "target": "A" }
+      ]
+    }
+  ],
+  "initial": { "target": "A" },
+  "elements": [
+    {
+      "name": "A",
+      "type": "state",
+      "transitions": [
+        { "type": "external", "trigger": "go", "target": "B" },
+        { "type": "internal", "trigger": "tick" }
+      ],
+      "regions": [
+        {
+          "name": "r1",
+          "initial": { "target": "X" },
+          "history": {},
+          "elements": [
+            { "name": "X", "type": "state" }
+          ]
+        },
+        { "name": "r2" }
+      ]
+    },
+    { "name": "B", "type": "state" }
+  ]
+}

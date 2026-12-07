@@ -67,7 +67,7 @@ pub struct Issue {
     pub message: String,
 }
 
-fn vertex_type(t: VertexType) -> cli::VertexType {
+pub(crate) fn vertex_type(t: VertexType) -> cli::VertexType {
     use cli::VertexType as C;
     match t {
         VertexType::State => C::State,
@@ -178,7 +178,8 @@ fn cli_submachines(submachines: &HashMap<String, SubmachineInfo>) -> HashMap<Str
 /// Checks the UML 2.5.1 well-formedness rules, names and references, the text grammar and reachability.
 /// `submachines` describes the machines referenced by submachine states, by href, when known.
 pub fn validate(model: &FsmModel, submachines: &HashMap<String, SubmachineInfo>) -> Vec<Issue> {
-    validation::validate(&to_cli_model(model), &cli_submachines(submachines)).issues
+    validation::validate(&to_cli_model(model), &cli_submachines(submachines))
+        .issues
         .into_iter()
         .map(|i| Issue {
             id: i.id,

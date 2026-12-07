@@ -1,6 +1,6 @@
 //! The file format: a machine is two JSON files, `<Name>.fsm` (the model, without ids: elements are identified by
-//! their names) and `<Name>.fsm.layout` beside it (the drawing). The model file's format is fsm-cli's (its README,
-//! "The .fsm file format", and its JSON Schemas); the layout file's is this crate's (`schemas/fsm-layout.schema.json`).
+//! their names) and `<Name>.fsm.layout` beside it (the drawing). Both formats are fsm-cli's (its README, "The .fsm
+//! file format" and "The .fsm.layout file format", its JSON Schemas and its readers); this crate writes them.
 //!
 //! Reading the model gives fsm-cli's problems (its JSON reader and shape check) and its ids, derived from the names
 //! (an element: its name; a point: `<owner>.<point>`; `<owner>.initial`, `.history`, `.deepHistory`; the only region
@@ -14,15 +14,17 @@
 use std::collections::{HashMap, HashSet};
 
 use fsm_cli::format::{shape_problems, split_events};
-use fsm_cli::json::{self, Field, Node};
+use fsm_cli::json::{self, Node};
+use fsm_cli::layout::{self as cli_layout, read_layout};
 use fsm_cli::model::{js_space, js_trim};
 use serde::Serialize;
 
 use crate::model::{
     FsmModel, ITEM_COLOR_KEYS, ItemColors, MachineKind, Point, PointKind, Region, RegionLayout, Transition,
-    TransitionKind, Vertex, VertexType, is_color, js_max, js_min, n1, normalize_groups, s,
+    TransitionKind, Vertex, VertexType, is_color, n1, normalize_groups, s,
 };
 use crate::out::{Obj, Out, js_parse, js_stringify, plain, write_json};
+use crate::validate::{to_cli_model, vertex_type};
 
 pub const UNRESOLVED: char = '\u{e001}';
 pub const UNRESOLVED_ANCHOR: char = '\u{e002}';
@@ -47,23 +49,14 @@ pub fn is_old_format(text: &str) -> bool {
     fsm_cli::format::is_old_format(text)
 }
 
-/// The size of each kind of vertex when the layout has none (the editors' defaults).
+/// The size of each kind of vertex when the layout has none (fsm-cli's layout reader's).
 pub fn default_size(t: VertexType) -> (f64, f64) {
-    match t {
-        VertexType::State => (140.0, 60.0),
-        VertexType::Final | VertexType::ShallowHistory | VertexType::DeepHistory => (26.0, 26.0),
-        VertexType::Initial | VertexType::Terminate => (20.0, 20.0),
-        VertexType::Choice => (28.0, 28.0),
-        VertexType::Junction => (14.0, 14.0),
-        VertexType::Fork | VertexType::Join => (90.0, 8.0),
-        VertexType::EntryPoint | VertexType::ExitPoint | VertexType::ConnectionPointRef => (16.0, 16.0),
-        VertexType::Comment => (160.0, 64.0),
-    }
+    cli_layout::default_size(vertex_type(t))
 }
 
-/// Kinds the editors let the user resize: the layout holds their width and height.
+/// Kinds whose width and height the layout holds.
 pub fn resizable(t: VertexType) -> bool {
-    matches!(t, VertexType::State | VertexType::Comment | VertexType::Fork | VertexType::Join)
+    cli_layout::resizable(vertex_type(t))
 }
 
 /// Item colors: their keys in the layout file, by model key.
@@ -139,10 +132,6 @@ fn list<'a>(node: &'a Node, key: &str) -> &'a [Node] {
 
 fn get_str<'a>(node: &'a Node, key: &str) -> Option<&'a str> {
     node.get(key).and_then(|f| f.value.str())
-}
-
-fn get_num(node: &Node, key: &str) -> Option<f64> {
-    node.get(key).and_then(|f| f.value.number())
 }
 
 fn non_empty(s: String) -> Option<String> {
@@ -1444,569 +1433,43 @@ pub struct LayoutResult {
     pub placed: usize,
 }
 
-fn is_num(n: &Node) -> bool {
-    n.number().is_some()
-}
-
-struct LayoutShape {
-    problems: Vec<(usize, String)>,
-}
-
-impl LayoutShape {
-    fn add(&mut self, line: usize, message: String) {
-        self.problems.push((line, message));
-    }
-
-    fn check(
-        &mut self,
-        node: &Node,
-        what: &str,
-        allowed: &[&str],
-        required: &[&str],
-        each: &mut dyn FnMut(&mut Self, &Field),
-    ) {
-        let Some(fields) = node.fields() else {
-            self.add(node.line, format!("{what} must be an object."));
-            return;
-        };
-        for f in fields {
-            if allowed.contains(&f.key.as_str()) {
-                each(self, f);
-            } else {
-                self.add(f.line, format!("Unknown field '{}' in {what}.", f.key));
-            }
-        }
-        for r in required {
-            if !fields.iter().any(|f| r.split('|').any(|k| f.key == k)) {
-                let r = r.split('|').next().unwrap_or(r);
-                self.add(node.line, format!("Missing field '{r}' in {what}."));
-            }
-        }
-        if fields.iter().any(|f| f.key == "regions") {
-            for f in fields {
-                if REGION_FIELDS.contains(&f.key.as_str()) {
-                    self.add(f.line, format!("Field '{}' cannot be used with 'regions'.", f.key));
-                }
-            }
-        }
-    }
-
-    fn point(&mut self, n: &Node, what: &str) {
-        self.check(n, what, &["x", "y"], &["x", "y"], &mut |s, f| {
-            if !is_num(&f.value) {
-                s.add(f.value.line, format!("Field '{}' must be a number.", f.key));
-            }
-        });
-    }
-
-    fn list_of(&mut self, f: &Field, item: &mut dyn FnMut(&mut Self, &Node)) {
-        match f.value.items() {
-            None => self.add(f.value.line, format!("Field '{}' must be a list.", f.key)),
-            Some(items) => {
-                for n in items {
-                    item(self, n);
-                }
-            }
-        }
-    }
-
-    fn common(&mut self, f: &Field) {
-        match f.key.as_str() {
-            "x" | "y" | "width" | "height" | "size" => {
-                if !is_num(&f.value) {
-                    self.add(f.value.line, format!("Field '{}' must be a number.", f.key));
-                }
-            }
-            "name" | "trigger" | "target" | "group" => {
-                if f.value.str().is_none() {
-                    self.add(f.value.line, format!("Field '{}' must be a text.", f.key));
-                }
-            }
-            "color" => {
-                if !f.value.str().is_some_and(is_color) {
-                    self.add(f.value.line, "Field 'color' must be a color (#rrggbb).".into());
-                }
-            }
-            "itemColors" => {
-                let keys: Vec<&str> = ITEM_COLOR_KEYS.iter().map(|k| item_color_file_key(k)).collect();
-                self.check(&f.value, "'itemColors'", &keys, &[], &mut |s, g| {
-                    if !g.value.str().is_some_and(is_color) {
-                        s.add(g.value.line, format!("Field '{}' must be a color (#rrggbb).", g.key));
-                    }
-                });
-            }
-            "label" => self.point(&f.value, "'label'"),
-            "bends" => self.list_of(f, &mut |s, n| s.point(n, "a bend point")),
-            "regionLayout" => {
-                if !matches!(f.value.str(), Some("horizontal" | "vertical")) {
-                    self.add(f.value.line, "Field 'regionLayout' must be \"horizontal\" or \"vertical\".".into());
-                }
-            }
-            "transitions" => self.list_of(f, &mut |s, n| {
-                s.check(
-                    n,
-                    "a transition",
-                    &["trigger", "target", "bends", "label", "color", "itemColors"],
-                    &[],
-                    &mut |s, g| s.common(g),
-                )
-            }),
-            "points" => self.list_of(f, &mut |s, n| {
-                s.check(
-                    n,
-                    "a point",
-                    &["name", "x", "y", "color", "itemColors", "group", "transitions"],
-                    &["name"],
-                    &mut |s, g| s.common(g),
-                )
-            }),
-            "initial" | "history" | "deepHistory" => {
-                let what = format!("'{}'", f.key);
-                self.check(
-                    &f.value,
-                    &what,
-                    &["x", "y", "group", "bends", "label", "color", "itemColors"],
-                    &[],
-                    &mut |s, g| s.common(g),
-                );
-            }
-            "elements" => self.list_of(f, &mut |s, n| {
-                s.check(
-                    n,
-                    "an element",
-                    &[
-                        "name",
-                        "x",
-                        "y",
-                        "width",
-                        "height",
-                        "color",
-                        "itemColors",
-                        "group",
-                        "regionLayout",
-                        "transitions",
-                        "points",
-                        "regions",
-                        "initial",
-                        "history",
-                        "deepHistory",
-                        "elements",
-                    ],
-                    &["name"],
-                    &mut |s, g| s.common(g),
-                )
-            }),
-            "regions" => self.list_of(f, &mut |s, n| {
-                s.check(
-                    n,
-                    "a region",
-                    &["name", "size", "initial", "history", "deepHistory", "elements"],
-                    &["name"],
-                    &mut |s, g| s.common(g),
-                )
-            }),
-            _ => {}
-        }
-    }
-}
-
-/// The first problem of the layout file's shape (enough for the warning), or None.
-pub fn layout_shape_problem(root: &Node) -> Option<String> {
-    if root.fields().is_none() {
-        return Some("The layout file must hold a JSON object.".into());
-    }
-    let mut s = LayoutShape { problems: Vec::new() };
-    s.check(
-        root,
-        "the layout",
-        &["$schema", "version", "format", "points", "regions", "initial", "history", "deepHistory", "elements"],
-        &["version|format"],
-        &mut |s, f| {
-            // `format`: the field's name before `version`, read the same way, never written.
-            if f.key == "version" || f.key == "format" {
-                if f.value.number() != Some(1.0) {
-                    s.add(f.value.line, format!("Field '{}' must be 1.", f.key));
-                }
-            } else if f.key == "$schema" {
-                if f.value.str().is_none() {
-                    s.add(f.value.line, "Field '$schema' must be a text.".into());
-                }
-            } else {
-                s.common(f);
-            }
-        },
-    );
-    s.problems.first().map(|(line, m)| format!("line {line}: {m}"))
-}
-
-struct Layout<'a> {
-    model: &'a mut FsmModel,
-    ix: Index,
-    rel: HashMap<usize, (f64, f64)>,
-    placed_v: HashSet<usize>,
-    routes: Vec<(usize, &'a Node)>,
-}
-
-impl<'a> Layout<'a> {
-    fn route(&mut self, ti: usize, e: &'a Node) {
-        match self.routes.iter_mut().find(|(t, _)| *t == ti) {
-            Some(r) => r.1 = e,
-            None => self.routes.push((ti, e)),
-        }
-    }
-
-    /// The place, size, colors and group of an entry; `colors` false for an initial or history entry, whose are its
-    /// arrow's.
-    fn set_box(&mut self, vi: usize, entry: &Node, with_colors: bool) {
-        if let (Some(x), Some(y)) = (get_num(entry, "x"), get_num(entry, "y")) {
-            self.rel.insert(vi, (x, y));
-            self.placed_v.insert(vi);
-        }
-        let v = &mut self.model.vertices[vi];
-        let (dw, dh) = default_size(v.vtype);
-        let w = get_num(entry, "width");
-        let h = get_num(entry, "height");
-        v.w = match w {
-            Some(w) if resizable(v.vtype) && w > 0.0 => w,
-            _ => dw,
-        };
-        v.h = match h {
-            Some(h) if resizable(v.vtype) && h > 0.0 => h,
-            _ => dh,
-        };
-        if with_colors {
-            if let Some(c) = get_str(entry, "color").filter(|c| is_color(c)) {
-                v.color = Some(c.to_string());
-            }
-            if let Some(items) = entry.get("itemColors").and_then(|f| f.value.fields()) {
-                let ic = item_colors_of(items);
-                if !ic.is_empty() {
-                    v.item_colors = Some(ic);
-                }
-            }
-        }
-        if let Some(g) = get_str(entry, "group").filter(|g| !g.is_empty()) {
-            v.group = Some(g.to_string());
-        }
-    }
-
-    /// Matches transition entries to the transitions leaving `source`: by trigger and target, then by order.
-    fn match_transitions(&mut self, source: &str, entries: &'a [Node]) {
-        let list: Vec<usize> =
-            (0..self.model.transitions.len()).filter(|&i| self.model.transitions[i].source == source).collect();
-        let mut used = HashSet::new();
-        for e in entries {
-            // The trigger as the model file may write it (`a,b`): the events it names.
-            let trigger = split_events(get_str(e, "trigger").unwrap_or("")).join(", ");
-            let target = get_str(e, "target");
-            let found = list.iter().copied().find(|&i| {
-                let x = &self.model.transitions[i];
-                !used.contains(&i)
-                    && x.triggers.join(", ") == trigger
-                    && if x.kind == TransitionKind::Internal {
-                        target.is_none()
-                    } else {
-                        self.ix.reference(&x.target).as_deref() == target
-                    }
-            });
-            let Some(ti) = found else { continue };
-            used.insert(ti);
-            self.route(ti, e);
-        }
-    }
-
-    fn apply_points(&mut self, owner: Option<usize>, node: &'a Node) {
-        let points: Vec<usize> = (0..self.model.vertices.len())
-            .filter(|&i| {
-                let p = &self.ix.m.vertices[i];
-                match owner {
-                    Some(o) => p.parent == self.ix.m.vertices[o].id && self.ix.is_border(p),
-                    None => self.ix.is_machine_point(p),
-                }
-            })
-            .collect();
-        let mut used = HashSet::new();
-        for e in list(node, "points") {
-            let name = get_str(e, "name");
-            let Some(pi) = points
-                .iter()
-                .copied()
-                .find(|&i| !used.contains(&i) && Some(Index::point_name(&self.ix.m.vertices[i]).as_str()) == name)
-            else {
-                continue;
-            };
-            used.insert(pi);
-            self.set_box(pi, e, true);
-            let id = self.model.vertices[pi].id.clone();
-            self.match_transitions(&id, list(e, "transitions"));
-        }
-    }
-
-    fn apply_region(&mut self, region_id: &str, node: &'a Node) {
-        let kids: Vec<usize> = (0..self.model.vertices.len())
-            .filter(|&i| {
-                let v = &self.ix.m.vertices[i];
-                v.parent == region_id && !self.ix.is_machine_point(v) && !self.ix.is_border(v)
-            })
-            .collect();
-        for (key, vtype) in PSEUDO_FIELDS {
-            let Some(e) = node.get(key).map(|f| &f.value) else { continue };
-            let Some(vi) = kids.iter().copied().find(|&i| self.model.vertices[i].vtype == vtype) else { continue };
-            self.set_box(vi, e, false);
-            let id = self.model.vertices[vi].id.clone();
-            if let Some(ti) = self.model.transitions.iter().position(|x| x.source == id) {
-                self.route(ti, e);
-            }
-        }
-        let mut used = HashSet::new();
-        for e in list(node, "elements") {
-            let name = get_str(e, "name");
-            let Some(vi) = kids.iter().copied().find(|&i| {
-                let x = &self.model.vertices[i];
-                !used.contains(&i) && is_element(x.vtype) && Some(x.name.as_str()) == name
-            }) else {
-                continue;
-            };
-            used.insert(vi);
-            self.set_box(vi, e, true);
-            let id = self.model.vertices[vi].id.clone();
-            if self.model.vertices[vi].vtype != VertexType::State {
-                self.match_transitions(&id, list(e, "transitions"));
-                continue;
-            }
-            match get_str(e, "regionLayout") {
-                Some("horizontal") => self.model.vertices[vi].region_layout = Some(RegionLayout::Horizontal),
-                Some("vertical") => self.model.vertices[vi].region_layout = Some(RegionLayout::Vertical),
-                _ => {}
-            }
-            self.match_transitions(&id, list(e, "transitions"));
-            self.apply_points(Some(vi), e);
-            let regs: Vec<String> = self.model.vertices[vi].regions.iter().map(|r| r.id.clone()).collect();
-            let items = e.get("regions").and_then(|f| f.value.items());
-            if regs.len() == 1 && items.is_none() {
-                self.apply_region(&regs[0], e);
-            } else if let Some(items) = items {
-                for item in items {
-                    let iname = get_str(item, "name");
-                    let Some(ri) = self.model.vertices[vi].regions.iter().position(|x| Some(x.name.as_str()) == iname)
-                    else {
-                        continue;
-                    };
-                    if let Some(size) = get_num(item, "size").filter(|&s| s > 0.0) {
-                        self.model.vertices[vi].regions[ri].size = Some(size);
-                    }
-                    let rid = self.model.vertices[vi].regions[ri].id.clone();
-                    self.apply_region(&rid, item);
-                }
-            }
-        }
-    }
-
-    fn abs(&mut self, vi: usize, visiting: &mut HashSet<usize>) -> (f64, f64) {
-        let v = &self.model.vertices[vi];
-        if !v.x.is_nan() {
-            return (v.x, v.y);
-        }
-        if !visiting.insert(vi) {
-            return (0.0, 0.0);
-        }
-        let owner = self.ix.owner(&self.ix.m.vertices[vi]);
-        let o = match owner {
-            Some(oi) => self.abs(oi, visiting),
-            None => (0.0, 0.0),
-        };
-        let p = self.rel.get(&vi).copied().unwrap_or((0.0, 0.0));
-        let v = &mut self.model.vertices[vi];
-        v.x = n1(o.0 + p.0);
-        v.y = n1(o.1 + p.1);
-        (v.x, v.y)
-    }
-}
-
-fn item_colors_of(fields: &[Field]) -> ItemColors {
-    let mut ic = ItemColors::new();
-    for f in fields {
-        if let (Some(k), Some(c)) = (item_color_from_file(&f.key), f.value.str().filter(|c| is_color(c))) {
-            ic.insert(k.to_string(), c.to_string());
-        }
-    }
-    ic
-}
-
 /// Gives the vertices of a model just read (`read_model`) their places and the transitions their routes, from the
-/// layout file's text (None when there is none). Elements without an entry are placed automatically: default size,
-/// the first free spot beside the elements already in their region, their state growing to fit. Entries that match
-/// nothing are left out. The model's absolute coordinates are rounded to 0.1 px.
+/// layout file's text (None when there is none), as fsm-cli's layout reader reads it: elements without an entry are
+/// placed automatically, entries that match nothing are left out. The model's absolute coordinates are rounded to
+/// 0.1 px.
 pub fn apply_layout(model: &mut FsmModel, layout_text: Option<&str>) -> LayoutResult {
-    let mut result = LayoutResult::default();
-    let mut root: Option<Node> = None;
-    if let Some(t) = layout_text {
-        match json::parse(t) {
-            Ok(n) => match layout_shape_problem(&n) {
-                Some(p) => result.problem = Some(p),
-                None => root = Some(n),
-            },
-            Err(e) => result.problem = Some(format!("line {}: {}", e.line, e.message)),
+    let read = read_layout(&to_cli_model(model), layout_text);
+    for (v, l) in model.vertices.iter_mut().zip(read.vertices) {
+        (v.x, v.y, v.w, v.h) = (l.x, l.y, l.w, l.h);
+        v.color = l.color;
+        v.item_colors = item_colors(l.item_colors);
+        v.group = l.group;
+        v.region_layout = l.region_layout.map(|r| match r {
+            cli_layout::RegionLayout::Horizontal => RegionLayout::Horizontal,
+            cli_layout::RegionLayout::Vertical => RegionLayout::Vertical,
+        });
+        for r in &mut v.regions {
+            r.size = read.region_sizes.get(&r.id).copied();
         }
     }
-    // The index's model keeps the structure; places and sizes are read from and written to `l.model`.
-    let ix = Index::new(model);
-    let mut l = Layout { model, ix, rel: HashMap::new(), placed_v: HashSet::new(), routes: Vec::new() };
-    if let Some(root) = &root {
-        l.apply_points(None, root);
-        let items = root.get("regions").and_then(|f| f.value.items());
-        let top: Vec<Region> = l.model.regions.clone();
-        if top.len() == 1 && items.is_none() {
-            l.apply_region(&top[0].id, root);
-        } else if let Some(items) = items {
-            for item in items {
-                if let Some(r) = top.iter().find(|x| Some(x.name.as_str()) == get_str(item, "name")) {
-                    l.apply_region(&r.id, item);
-                }
-            }
-        }
+    for (t, l) in model.transitions.iter_mut().zip(read.transitions) {
+        t.points = l.bends.map(|b| b.into_iter().map(|p| Point { x: p.x, y: p.y }).collect());
+        t.label_offset = l.label.map(|p| Point { x: p.x, y: p.y });
+        t.color = l.color;
+        t.item_colors = item_colors(l.item_colors);
     }
-    let routes = std::mem::take(&mut l.routes);
+    normalize_groups(model);
+    LayoutResult {
+        problem: read.problems.first().map(|p| format!("line {}: {}", p.line, p.message)),
+        placed: read.placed,
+    }
+}
 
-    // Automatic places, region by region, innermost first: a state grows to hold what was placed in it automatically
-    // (a state that grew is in turn new to its own region) before the elements beside it are placed.
-    let mut auto: HashSet<usize> = HashSet::new();
-    for v in l.model.vertices.iter_mut() {
-        if v.w == 0.0 || v.w.is_nan() || v.h == 0.0 || v.h.is_nan() {
-            (v.w, v.h) = default_size(v.vtype);
-        }
-    }
-    let n = l.model.vertices.len();
-    let mut region_ids: Vec<String> = l.model.regions.iter().map(|r| r.id.clone()).collect();
-    for v in &l.model.vertices {
-        for r in &v.regions {
-            region_ids.push(r.id.clone());
-        }
-    }
-    region_ids.reverse();
-    for rid in region_ids {
-        let owner = l.ix.region_owner.get(&rid).copied().flatten();
-        let kids: Vec<usize> =
-            (0..n).filter(|&i| l.model.vertices[i].parent == rid && !l.ix.is_border(&l.ix.m.vertices[i])).collect();
-        let index: i64 = match owner {
-            Some(o) => l.model.vertices[o].regions.iter().position(|r| r.id == rid).map_or(-1, |p| p as i64),
-            None => 0,
-        };
-        for &vi in &kids {
-            if l.placed_v.contains(&vi) {
-                continue;
-            }
-            let placed: Vec<(f64, f64, f64, f64)> = kids
-                .iter()
-                .filter(|k| l.placed_v.contains(k))
-                .map(|&k| {
-                    let p = l.rel[&k];
-                    (p.0, p.1, l.model.vertices[k].w, l.model.vertices[k].h)
-                })
-                .collect();
-            let p = if !placed.is_empty() {
-                (
-                    placed.iter().fold(f64::NEG_INFINITY, |m, b| js_max(m, b.0 + b.2)) + 40.0,
-                    placed.iter().fold(f64::INFINITY, |m, b| js_min(m, b.1)),
-                )
-            } else if owner.is_some() {
-                (30.0, 50.0 + (index.max(0) as f64) * 80.0)
-            } else {
-                (40.0, 40.0)
-            };
-            l.rel.insert(vi, (n1(p.0), n1(p.1)));
-            l.placed_v.insert(vi);
-            auto.insert(vi);
-            result.placed += 1;
-        }
-        if let Some(o) = owner
-            && index == 0
-            && l.model.vertices[o].vtype == VertexType::State
-        {
-            // grow(owner)
-            let ids: HashSet<String> = l.model.vertices[o].regions.iter().map(|r| r.id.clone()).collect();
-            let kids: Vec<usize> = (0..n)
-                .filter(|&k| ids.contains(&l.model.vertices[k].parent) && !l.ix.is_border(&l.ix.m.vertices[k]))
-                .collect();
-            if kids.iter().any(|k| auto.contains(k)) {
-                let before = (l.model.vertices[o].w, l.model.vertices[o].h);
-                for k in kids {
-                    let p = l.rel.get(&k).copied().unwrap_or((f64::NAN, f64::NAN));
-                    let (kw, kh) = (l.model.vertices[k].w, l.model.vertices[k].h);
-                    let v = &mut l.model.vertices[o];
-                    v.w = js_max(v.w, n1(p.0 + kw + 20.0));
-                    v.h = js_max(v.h, n1(p.1 + kh + 20.0));
-                }
-                let v = &l.model.vertices[o];
-                if v.w != before.0 || v.h != before.1 {
-                    auto.insert(o);
-                }
-            }
-        }
-    }
-    // Points without a place: on their state's border, entries on the left, exits on the right.
-    for vi in 0..n {
-        let v = &l.ix.m.vertices[vi];
-        if !l.ix.is_border(v) || l.placed_v.contains(&vi) {
-            continue;
-        }
-        let Some(&oi) = l.ix.v.get(&v.parent) else { continue };
-        let owner_id = l.model.vertices[oi].id.clone();
-        let same: Vec<usize> = (0..n)
-            .filter(|&p| {
-                let x = &l.ix.m.vertices[p];
-                x.parent == owner_id && l.ix.is_border(x) && !l.placed_v.contains(&p) && x.vtype == v.vtype
-            })
-            .collect();
-        let i = same.iter().position(|&p| p == vi).map_or(-1.0, |p| p as f64);
-        let exit = v.vtype == VertexType::ExitPoint
-            || (v.vtype == VertexType::ConnectionPointRef && v.point_kind == Some(PointKind::Exit));
-        let (ow, oh) = (l.model.vertices[oi].w, l.model.vertices[oi].h);
-        let (vw, vh) = (l.model.vertices[vi].w, l.model.vertices[vi].h);
-        l.rel.insert(vi, (n1(if exit { ow - vw / 2.0 } else { -vw / 2.0 }), n1(js_min(oh - vh, 10.0 + i * 24.0))));
-        result.placed += 1;
-    }
-    // Absolute coordinates, owners first.
-    for vi in 0..n {
-        let mut visiting = HashSet::new();
-        l.abs(vi, &mut visiting);
-    }
-    // Routes
-    for (ti, e) in routes {
-        let f = l.ix.frame(&l.ix.m.transitions[ti]);
-        let o = f.map_or((0.0, 0.0), |fi| (l.model.vertices[fi].x, l.model.vertices[fi].y));
-        let t = &mut l.model.transitions[ti];
-        if let Some(bends) = e.get("bends").and_then(|f| f.value.items()).filter(|b| !b.is_empty())
-            && t.kind != TransitionKind::Internal
-        {
-            t.points = Some(
-                bends
-                    .iter()
-                    .map(|b| Point {
-                        x: n1(o.0 + get_num(b, "x").unwrap_or(f64::NAN)),
-                        y: n1(o.1 + get_num(b, "y").unwrap_or(f64::NAN)),
-                    })
-                    .collect(),
-            );
-        }
-        if let Some(label) = e.get("label").map(|f| &f.value)
-            && t.kind != TransitionKind::Internal
-        {
-            t.label_offset =
-                Some(Point { x: get_num(label, "x").unwrap_or(f64::NAN), y: get_num(label, "y").unwrap_or(f64::NAN) });
-        }
-        if let Some(c) = get_str(e, "color").filter(|c| is_color(c)) {
-            t.color = Some(c.to_string());
-        }
-        if let Some(items) = e.get("itemColors").and_then(|f| f.value.fields()) {
-            let ic = item_colors_of(items);
-            if !ic.is_empty() {
-                t.item_colors = Some(ic);
-            }
-        }
-    }
-    normalize_groups(l.model);
-    result
+/// Item colors read by fsm-cli (the file's keys) as the model holds them, None when there are none.
+fn item_colors(colors: Vec<(String, String)>) -> Option<ItemColors> {
+    let ic: ItemColors =
+        colors.into_iter().filter_map(|(k, c)| item_color_from_file(&k).map(|m| (m.to_string(), c))).collect();
+    (!ic.is_empty()).then_some(ic)
 }
 
 /// Reads a machine's two files.

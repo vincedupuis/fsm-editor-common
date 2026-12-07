@@ -371,6 +371,21 @@
           ]
         }
       },
+      "render": {
+        "description": "A model drawn as `fsm export` draws its two files once written (fsm-cli's drawing): an SVG document, or a PNG image (twice the SVG's size, fsm-cli's font; base64; the sidecar only).",
+        "args": {
+          "type": "object",
+          "required": ["model"],
+          "properties": { "model": { "$ref": "#/$defs/model" }, "format": { "enum": ["svg", "png"], "default": "svg" } },
+          "additionalProperties": false
+        },
+        "result": {
+          "oneOf": [
+            { "type": "object", "required": ["svg"], "properties": { "svg": { "type": "string" } }, "additionalProperties": false },
+            { "type": "object", "required": ["png"], "properties": { "png": { "type": "string", "contentEncoding": "base64" } }, "additionalProperties": false }
+          ]
+        }
+      },
       "adopt": {
         "description": "The result with one element (by its keys from `compare`: `key`, then `oldKey`) as `source` has it.",
         "args": {

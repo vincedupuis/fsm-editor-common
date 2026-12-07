@@ -84,6 +84,13 @@ struct ModelArg {
 }
 
 #[derive(Deserialize)]
+struct RenderArgs {
+    model: FsmModel,
+    #[serde(default)]
+    format: Option<String>,
+}
+
+#[derive(Deserialize)]
 struct ValidateArgs {
     model: FsmModel,
     #[serde(default)]
@@ -126,6 +133,41 @@ fn submachine_files(model: &FsmModel, old: bool) -> Vec<String> {
         .filter_map(|v| v.submachine.as_ref().filter(|s| !s.is_empty()))
         .map(|s| if old { decode_href(s.split('#').next().unwrap_or("")) } else { s.clone() })
         .collect()
+}
+
+/// A model drawn as `fsm export` draws its two files once written: an SVG document, or a PNG image, base64-encoded.
+fn render(a: RenderArgs) -> Result<Value, String> {
+    let mut model = a.model;
+    normalize_model(&mut model);
+    assign_names(&mut model, false);
+    let w = write_machine(&model);
+    if !w.lost.is_empty() {
+        return Err(format!("the file can't hold {}", w.lost.join("; ")));
+    }
+    let svg =
+        fsm_cli::svg::draw(&w.model, Some(&w.layout)).map_err(|p| format!("line {}: {}", p[0].line, p[0].message))?;
+    match a.format.as_deref().unwrap_or("svg") {
+        "svg" => Ok(json!({ "svg": svg })),
+        #[cfg(not(target_arch = "wasm32"))]
+        "png" => fsm_cli::svg::png(&svg).map(|bytes| json!({ "png": base64(&bytes) })),
+        #[cfg(target_arch = "wasm32")]
+        "png" => Err("the WebAssembly module draws no PNG: draw the SVG as an image".to_string()),
+        f => Err(format!("unknown format '{f}'")),
+    }
+}
+
+/// Standard base64, with padding.
+#[cfg(not(target_arch = "wasm32"))]
+fn base64(bytes: &[u8]) -> String {
+    const ABC: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
+    for chunk in bytes.chunks(3) {
+        let n = chunk.iter().enumerate().fold(0u32, |n, (i, &b)| n | (b as u32) << (16 - 8 * i));
+        for i in 0..4 {
+            out.push(if i <= chunk.len() { ABC[(n >> (18 - 6 * i) & 63) as usize] as char } else { '=' });
+        }
+    }
+    out
 }
 
 /// A model from a `.fsm` file's text, either format (an old one read as it is), and its layout file's text when given
@@ -217,6 +259,7 @@ fn run(function: &str, a: Args) -> Result<String, String> {
             json!(derived_ids(&model, None).into_iter().collect::<BTreeMap<_, _>>())
         }
         "convert" => json!(convert_group(&args::<ConvertArgs>(a)?.inputs)),
+        "render" => render(args(a)?)?,
         "checkText" => {
             let a: CheckArgs = args(a)?;
             match check_text(&a.kind, &a.text, a.allow_else) {
@@ -281,6 +324,23 @@ pub fn call(request: &[u8]) -> Vec<u8> {
                 Ok(Err(e)) => error(id, format!("{}: {e}", r.function)),
                 Err(p) => error(id, format!("{}: internal error: {}", r.function, panic_message(p.as_ref()))),
             }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn base64() {
+        for (bytes, text) in [
+            ("", ""),
+            ("f", "Zg=="),
+            ("fo", "Zm8="),
+            ("foo", "Zm9v"),
+            ("foob", "Zm9vYg=="),
+            ("\u{ff}\u{fe}", "w7/Dvg=="),
+        ] {
+            assert_eq!(super::base64(bytes.as_bytes()), text);
         }
     }
 }
