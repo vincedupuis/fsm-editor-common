@@ -15,7 +15,7 @@ cargo clippy --all-targets
 cargo fmt                             # rustfmt.toml: 120 columns
 ```
 
-fsm-cli is a path dependency (`../fsm-cli`): the umbrella repo's checkout, or in the workflows a checkout beside this one at `FSM_CLI_VERSION` (release.yml). After fsm-cli's version changes, `cargo update -p fsm-cli` so that `--locked` builds pass.
+fsm-cli is a path dependency (`../fsm-cli`): a checkout beside this one, in the workflows at `FSM_CLI_VERSION` (release.yml). After fsm-cli's version changes, `cargo update -p fsm-cli` so that `--locked` builds pass.
 
 ## Architecture
 
@@ -43,4 +43,4 @@ fsm-cli is a path dependency (`../fsm-cli`): the umbrella repo's checkout, or in
 
 ## Releasing
 
-From the umbrella repo: `./release.sh common <version>`. The tag's workflow tests, then attaches the sidecar per platform, the `.wasm`, fsm-cli's templates, the schemas (model, layout, interface) and `api-cases`. The editions pin it with `FSM_COMMON_VERSION` in their `release.yml`.
+On a clean, pushed main: set the version in `Cargo.toml`, `Cargo.lock` and the `version` case of `api-cases/cases.jsonl`, commit "Release <version>", tag `v<version>` and push main and the tag. The tag's workflow tests, then attaches the sidecar per platform, the `.wasm`, fsm-cli's templates, the schemas (model, layout, interface) and `api-cases`. The editions pin it with `FSM_COMMON_VERSION` in their `release.yml`.
