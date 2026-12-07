@@ -16,7 +16,7 @@ on:
     tags: ['v*']
 
 env:
-  FSM_CLI_VERSION: 0.15.0
+  FSM_CLI_VERSION: 0.16.1
 
 jobs:
   test:

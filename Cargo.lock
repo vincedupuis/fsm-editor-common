@@ -261,12 +261,13 @@ dependencies = [
 
 [[package]]
 name = "fsm-cli"
-version = "0.15.0"
+version = "0.16.1"
 dependencies = [
  "minijinja",
  "resvg",
  "serde",
  "serde_json",
+ "skrifa",
 ]
 
 [[package]]
