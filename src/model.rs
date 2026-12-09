@@ -392,12 +392,17 @@ pub fn normalize_model(m: &mut FsmModel) {
     }
     normalize_groups(m);
     let types: HashMap<String, VertexType> = m.vertices.iter().map(|v| (v.id.clone(), v.vtype)).collect();
+    let composite: HashSet<String> =
+        m.vertices.iter().filter(|v| !v.regions.is_empty()).map(|v| v.id.clone()).collect();
     for t in &mut m.transitions {
         // A state's self-transition is a loop whose bend points are its three corners, or only its far corner:
-        // other numbers of free bend points, from older versions, go back to the default loop.
+        // other numbers of free bend points, from older versions, go back to the default loop. A composite state's
+        // local one is drawn inside it, along its border, with any bend points.
         let n = t.points.as_ref().map_or(0, Vec::len);
+        let inside = t.kind == TransitionKind::Local && composite.contains(&t.source);
         if t.source == t.target
             && t.kind != TransitionKind::Internal
+            && !inside
             && types.get(&t.source) == Some(&VertexType::State)
             && (n == 2 || n > 3)
         {

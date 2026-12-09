@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "name": "RegionNames",
+  "type": "behavioral",
+  "documentation": "Region names follow the rules of names, a state's only region's too: 'b c' has a space. A region named like a state is a name used twice, and the transition to Q still enters the state.",
+  "initial": { "target": "A" },
+  "elements": [
+    {
+      "name": "A",
+      "type": "state",
+      "transitions": [
+        { "type": "external", "trigger": "e", "target": "Q" }
+      ],
+      "regions": [
+        {
+          "name": "Q",
+          "initial": { "target": "X" },
+          "elements": [
+            { "name": "X", "type": "state" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Q",
+      "type": "state",
+      "regions": [
+        {
+          "name": "b c",
+          "initial": { "target": "Y" },
+          "elements": [
+            { "name": "Y", "type": "state" }
+          ]
+        }
+      ]
+    }
+  ]
+}

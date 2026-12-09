@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "name": "ExitPoints",
+  "type": "behavioral",
+  "documentation": "Transitions entering an exit point come from inside its state: from O, outside P, it is an error. From both regions of P, with a trigger and a guard, from P itself by a local transition and from P's entry point (its only transition, which leaves P at once), they are valid.",
+  "initial": { "target": "P" },
+  "elements": [
+    {
+      "name": "P",
+      "type": "state",
+      "transitions": [
+        { "type": "local", "trigger": "q", "target": "P.out" }
+      ],
+      "points": [
+        {
+          "name": "in",
+          "type": "entryPoint",
+          "transitions": [
+            { "type": "local", "action": "pass()", "target": "P.out" }
+          ]
+        },
+        {
+          "name": "out",
+          "type": "exitPoint",
+          "transitions": [
+            { "type": "external", "target": "Done" }
+          ]
+        }
+      ],
+      "regions": [
+        {
+          "name": "left",
+          "initial": { "target": "A" },
+          "elements": [
+            {
+              "name": "A",
+              "type": "state",
+              "transitions": [
+                { "type": "external", "trigger": "e", "guard": "ok()", "target": "P.out" }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "right",
+          "initial": { "target": "B" },
+          "elements": [
+            {
+              "name": "B",
+              "type": "state",
+              "transitions": [
+                { "type": "external", "target": "P.out" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Done",
+      "type": "state",
+      "transitions": [
+        { "type": "external", "trigger": "again", "target": "P.in" },
+        { "type": "external", "trigger": "o", "target": "O" }
+      ]
+    },
+    {
+      "name": "O",
+      "type": "state",
+      "transitions": [
+        { "type": "external", "trigger": "x", "target": "P.out" }
+      ]
+    }
+  ]
+}

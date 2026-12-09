@@ -151,6 +151,8 @@ struct Builder<'a> {
     lines: HashMap<String, usize>,
     taken: HashSet<String>,
     by_name: HashMap<String, String>,
+    /// Element name → id (the first element with the name): a transition's target names an element before a region.
+    elements: HashMap<String, String>,
     pseudo: HashMap<String, String>,
     points: HashMap<String, String>,
     pending: Vec<(String, &'a Node, bool)>,
@@ -199,6 +201,7 @@ impl<'a> Builder<'a> {
     fn element(&mut self, e: &'a Node, parent: &str) {
         let name = text(e, "name");
         let id = self.named(&name);
+        self.elements.entry(name.clone()).or_insert_with(|| id.clone());
         self.lines.insert(id.clone(), e.line);
         let vtype = VertexType::from_key(&text(e, "type")).filter(|t| is_element(*t)).unwrap_or(VertexType::Comment);
         let mut v = Vertex::new(&id, vtype, &name, parent);
@@ -273,6 +276,14 @@ impl<'a> Builder<'a> {
             for t in list(p, "transitions") {
                 self.pending.push((id.clone(), t, false));
             }
+        }
+    }
+
+    /// A transition's target: an element before a region of the same name (as fsm-cli reads it).
+    fn resolve_target(&self, reference: &str) -> String {
+        match self.elements.get(reference) {
+            Some(id) => id.clone(),
+            None => self.resolve(reference),
         }
     }
 
@@ -355,6 +366,7 @@ pub fn read_model(source: &str) -> Result<ReadMachine, Vec<Problem>> {
         lines: HashMap::new(),
         taken: HashSet::new(),
         by_name: HashMap::new(),
+        elements: HashMap::new(),
         pseudo: HashMap::new(),
         points: HashMap::new(),
         pending: Vec::new(),
@@ -393,7 +405,7 @@ pub fn read_model(source: &str) -> Result<ReadMachine, Vec<Problem>> {
             _ => TransitionKind::External,
         };
         let target = match get_str(node, "target") {
-            Some(r) => b.resolve(r),
+            Some(r) => b.resolve_target(r),
             None if kind == TransitionKind::Internal && !is_default => source.clone(),
             None => UNRESOLVED.to_string(),
         };

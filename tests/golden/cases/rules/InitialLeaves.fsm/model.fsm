@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "name": "InitialLeaves",
+  "type": "behavioral",
+  "documentation": "Transitions leaving an initial or history pseudostate end inside its region, on every branch: C's initial targets C itself, D's goes through a junction back to D, E's history default through a junction to E. F's branches stay inside: no error.",
+  "initial": { "target": "C" },
+  "elements": [
+    {
+      "name": "C",
+      "type": "state",
+      "transitions": [
+        { "type": "external", "trigger": "d", "target": "D" }
+      ],
+      "initial": { "target": "C" },
+      "elements": [
+        { "name": "C1", "type": "state" }
+      ]
+    },
+    {
+      "name": "D",
+      "type": "state",
+      "transitions": [
+        { "type": "external", "trigger": "e", "target": "E.history" }
+      ],
+      "initial": { "target": "j1" },
+      "elements": [
+        {
+          "name": "j1",
+          "type": "junction",
+          "transitions": [
+            { "type": "external", "target": "D" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "E",
+      "type": "state",
+      "transitions": [
+        { "type": "external", "trigger": "f", "target": "F" }
+      ],
+      "initial": { "target": "E1" },
+      "history": { "target": "j2" },
+      "elements": [
+        { "name": "E1", "type": "state" },
+        {
+          "name": "j2",
+          "type": "junction",
+          "transitions": [
+            { "type": "external", "target": "E" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "F",
+      "type": "state",
+      "initial": { "target": "j3" },
+      "elements": [
+        {
+          "name": "j3",
+          "type": "junction",
+          "transitions": [
+            { "type": "external", "guard": "ok()", "target": "F1" },
+            { "type": "external", "guard": "else", "target": "F2" }
+          ]
+        },
+        { "name": "F1", "type": "state" },
+        { "name": "F2", "type": "state" }
+      ]
+    }
+  ]
+}

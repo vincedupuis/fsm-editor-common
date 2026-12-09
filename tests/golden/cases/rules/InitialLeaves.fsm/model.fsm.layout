@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "initial": { "x": 40, "y": 40 },
+  "elements": [
+    {
+      "name": "C",
+      "x": 100,
+      "y": 40,
+      "width": 250,
+      "height": 130,
+      "initial": { "x": 30, "y": 50 },
+      "elements": [
+        {
+          "name": "C1",
+          "x": 90,
+          "y": 50,
+          "width": 140,
+          "height": 60
+        }
+      ]
+    },
+    {
+      "name": "D",
+      "x": 390,
+      "y": 40,
+      "width": 140,
+      "height": 90,
+      "initial": { "x": 30, "y": 50 },
+      "elements": [
+        {
+          "name": "j1",
+          "x": 90,
+          "y": 50
+        }
+      ]
+    },
+    {
+      "name": "E",
+      "x": 570,
+      "y": 40,
+      "width": 370,
+      "height": 130,
+      "initial": { "x": 30, "y": 50 },
+      "history": { "x": 90, "y": 50 },
+      "elements": [
+        {
+          "name": "E1",
+          "x": 156,
+          "y": 50,
+          "width": 140,
+          "height": 60
+        },
+        {
+          "name": "j2",
+          "x": 336,
+          "y": 50
+        }
+      ]
+    },
+    {
+      "name": "F",
+      "x": 980,
+      "y": 40,
+      "width": 484,
+      "height": 130,
+      "initial": { "x": 30, "y": 50 },
+      "elements": [
+        {
+          "name": "j3",
+          "x": 90,
+          "y": 50
+        },
+        {
+          "name": "F1",
+          "x": 144,
+          "y": 50,
+          "width": 140,
+          "height": 60
+        },
+        {
+          "name": "F2",
+          "x": 324,
+          "y": 50,
+          "width": 140,
+          "height": 60
+        }
+      ]
+    }
+  ]
+}

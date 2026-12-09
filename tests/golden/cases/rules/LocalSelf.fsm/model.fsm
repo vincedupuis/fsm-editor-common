@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "name": "LocalSelf",
+  "type": "behavioral",
+  "documentation": "Local transitions drawn inside their state, as UML's figure of local transitions has them: from C to C itself (its regions start again by default), from C's entry point to C's border (its regions start by default). Valid. D's local transition to itself needs its region's initial pseudostate.",
+  "initial": { "target": "C" },
+  "elements": [
+    {
+      "name": "C",
+      "type": "state",
+      "transitions": [
+        { "type": "local", "trigger": "reset", "target": "C" },
+        { "type": "external", "trigger": "d", "target": "D" }
+      ],
+      "points": [
+        {
+          "name": "in",
+          "type": "entryPoint",
+          "transitions": [
+            { "type": "local", "action": "start()", "target": "C" }
+          ]
+        }
+      ],
+      "regions": [
+        {
+          "name": "up",
+          "initial": { "target": "A1" },
+          "elements": [
+            {
+              "name": "A1",
+              "type": "state",
+              "transitions": [
+                { "type": "external", "trigger": "a", "target": "A2" }
+              ]
+            },
+            { "name": "A2", "type": "state" }
+          ]
+        },
+        {
+          "name": "down",
+          "initial": { "target": "B1" },
+          "elements": [
+            { "name": "B1", "type": "state" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "D",
+      "type": "state",
+      "transitions": [
+        { "type": "local", "trigger": "reset", "target": "D" }
+      ],
+      "elements": [
+        {
+          "name": "D1",
+          "type": "state",
+          "transitions": [
+            { "type": "external", "trigger": "back", "target": "C.in" }
+          ]
+        }
+      ]
+    }
+  ]
+}

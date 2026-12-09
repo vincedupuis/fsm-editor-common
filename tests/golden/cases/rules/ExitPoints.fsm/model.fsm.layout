@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "initial": { "x": 40, "y": 40 },
+  "elements": [
+    {
+      "name": "P",
+      "x": 100,
+      "y": 40,
+      "width": 250,
+      "height": 210,
+      "points": [
+        {
+          "name": "in",
+          "x": -8,
+          "y": 10
+        },
+        {
+          "name": "out",
+          "x": 242,
+          "y": 10
+        }
+      ],
+      "regions": [
+        {
+          "name": "left",
+          "initial": { "x": 30, "y": 50 },
+          "elements": [
+            {
+              "name": "A",
+              "x": 90,
+              "y": 50,
+              "width": 140,
+              "height": 60
+            }
+          ]
+        },
+        {
+          "name": "right",
+          "initial": { "x": 30, "y": 130 },
+          "elements": [
+            {
+              "name": "B",
+              "x": 90,
+              "y": 130,
+              "width": 140,
+              "height": 60
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Done",
+      "x": 390,
+      "y": 40,
+      "width": 140,
+      "height": 60
+    },
+    {
+      "name": "O",
+      "x": 570,
+      "y": 40,
+      "width": 140,
+      "height": 60
+    }
+  ]
+}

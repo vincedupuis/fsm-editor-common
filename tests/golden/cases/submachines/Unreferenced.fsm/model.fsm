@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "name": "Unreferenced",
+  "type": "behavioral",
+  "initial": { "target": "Run" },
+  "elements": [
+    {
+      "name": "Run",
+      "type": "state",
+      "submachine": "Sub.fsm",
+      "points": [
+        {
+          "name": "done",
+          "type": "exitPoint",
+          "transitions": [
+            { "type": "external", "target": "Idle" }
+          ]
+        }
+      ]
+    },
+    { "name": "Idle", "type": "state" }
+  ]
+}

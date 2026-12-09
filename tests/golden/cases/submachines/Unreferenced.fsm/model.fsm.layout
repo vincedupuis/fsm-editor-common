@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "initial": { "x": 40, "y": 40 },
+  "elements": [
+    {
+      "name": "Run",
+      "x": 100,
+      "y": 40,
+      "width": 140,
+      "height": 60,
+      "points": [
+        {
+          "name": "done",
+          "x": 132,
+          "y": 10
+        }
+      ]
+    },
+    {
+      "name": "Idle",
+      "x": 280,
+      "y": 40,
+      "width": 140,
+      "height": 60
+    }
+  ]
+}

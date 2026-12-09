@@ -2,7 +2,7 @@
   "version": 1,
   "name": "LeavingConflicts",
   "type": "behavioral",
-  "documentation": "One event in two regions of O without guards, one transition leaving O and the other staying in its region: only one can fire. Errors on e, f and g; h has a guard, and on k neither leaves O.",
+  "documentation": "One event in two regions of O without guards. One leaving O and the other staying in its region: both fire, no error (e, f, g); h has a guard; on k neither leaves O. Both leaving O: no error with the same outcome (m), an error with another action (n) or another target (p).",
   "initial": { "target": "O" },
   "elements": [
     {
@@ -37,7 +37,10 @@
                 { "type": "external", "trigger": "f", "target": "O" },
                 { "type": "external", "trigger": "g", "target": "O.out" },
                 { "type": "external", "trigger": "h", "guard": "ok()", "target": "Out" },
-                { "type": "external", "trigger": "k", "target": "A2" }
+                { "type": "external", "trigger": "k", "target": "A2" },
+                { "type": "external", "trigger": "m", "target": "Out" },
+                { "type": "external", "trigger": "n", "action": "x()", "target": "Out" },
+                { "type": "external", "trigger": "p", "target": "Out" }
               ]
             },
             { "name": "A2", "type": "state" }
@@ -55,7 +58,10 @@
                 { "type": "internal", "trigger": "f" },
                 { "type": "external", "trigger": "g", "target": "B2" },
                 { "type": "external", "trigger": "h", "target": "B2" },
-                { "type": "external", "trigger": "k", "target": "B2" }
+                { "type": "external", "trigger": "k", "target": "B2" },
+                { "type": "external", "trigger": "m", "target": "Out" },
+                { "type": "external", "trigger": "n", "action": "y()", "target": "Out" },
+                { "type": "external", "trigger": "p", "target": "O.out" }
               ]
             },
             { "name": "B2", "type": "state" }

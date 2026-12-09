@@ -43,4 +43,4 @@ fsm-cli is a path dependency (`../fsm-cli`): a checkout beside this one, in the 
 
 ## Releasing
 
-On a clean, pushed main: set the version in `Cargo.toml`, `Cargo.lock` and the `version` case of `api-cases/cases.jsonl`, commit "Release <version>", tag `v<version>` and push main and the tag. The tag's workflow tests, then attaches the sidecar per platform, the `.wasm`, fsm-cli's templates, the schemas (model, layout, interface) and `api-cases`. The editions pin it with `FSM_COMMON_VERSION` in their `release.yml`.
+On a clean, pushed main: set the version in `Cargo.toml`, `Cargo.lock` and the `version` case of `api-cases/cases.jsonl`, commit "Release <version>", tag `v<version>` and push main and the tag. The tag's workflow tests, then attaches the sidecar per platform, the `.wasm`, fsm-cli's templates, the schemas (model, layout, interface), `api-cases`, fsm-cli's font and fsm-cli's `UML-CONFORMANCE.md` with its examples (`docs/`). The editions pin it with `FSM_COMMON_VERSION` in their `release.yml`.
