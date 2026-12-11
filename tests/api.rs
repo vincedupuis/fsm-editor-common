@@ -28,11 +28,11 @@ fn requests() -> Vec<Value> {
     let payment = example("Payment.fsm");
     let read = ask("read", json!({ "model": media, "layout": media_layout }))["result"]["model"].clone();
     let mut edited = read.clone();
-    edited["vertices"][3]["entry"] = json!("changed()");
-    edited["vertices"][3]["x"] = json!(edited["vertices"][3]["x"].as_f64().unwrap() + 30.0);
+    edited["vertices"][4]["entry"] = json!("changed()");
+    edited["vertices"][4]["x"] = json!(edited["vertices"][4]["x"].as_f64().unwrap() + 30.0);
     let mut unnamed = read.clone();
     unnamed["vertices"].as_array_mut().unwrap().push(json!({
-        "id": "new_state", "type": "state", "name": "", "parent": read["regions"][0]["id"], "x": 900, "y": 600, "w": 140, "h": 60, "regions": []
+        "id": "new_state", "type": "state", "name": "", "parent": read["vertices"][0]["regions"][0]["id"], "x": 900, "y": 600, "w": 140, "h": 60, "regions": []
     }));
     let mut cannot = read.clone();
     cannot["transitions"].as_array_mut().unwrap().push(json!({

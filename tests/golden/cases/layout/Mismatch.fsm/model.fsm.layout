@@ -1,18 +1,22 @@
 {
   "version": 1,
+  "x": 0,
+  "y": -4,
+  "width": 520,
+  "height": 384,
   "points": [
     {
       "name": "p",
       "x": -8,
-      "y": 40
+      "y": 44
     }
   ],
-  "initial": { "x": 480, "y": 40 },
+  "initial": { "x": 480, "y": 44 },
   "elements": [
     {
       "name": "A",
       "x": 40,
-      "y": 40,
+      "y": 44,
       "width": 250,
       "height": 130,
       "transitions": [
@@ -44,14 +48,14 @@
     {
       "name": "B",
       "x": 300,
-      "y": 40,
+      "y": 44,
       "width": 140,
       "height": 60
     },
     {
       "name": "D",
       "x": 40,
-      "y": 300,
+      "y": 304,
       "width": 140,
       "height": 60,
       "regions": [
@@ -66,7 +70,7 @@
     {
       "name": "c",
       "x": 200,
-      "y": 200
+      "y": 204
     }
   ]
 }

@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "name": "TopState",
+  "type": "behavioral",
+  "transitions": [
+    { "type": "external", "trigger": "reset", "target": "TopState" },
+    { "type": "local", "trigger": "home", "target": "A" },
+    { "type": "internal", "trigger": "ping", "action": "pong()" }
+  ],
+  "points": [
+    {
+      "name": "in",
+      "type": "entryPoint",
+      "transitions": [
+        { "type": "local", "target": "A" }
+      ]
+    }
+  ],
+  "regions": [
+    {
+      "name": "one",
+      "initial": { "target": "A" },
+      "elements": [
+        { "name": "A", "type": "state" }
+      ]
+    },
+    {
+      "name": "two",
+      "initial": { "target": "B" },
+      "elements": [
+        { "name": "B", "type": "state" }
+      ]
+    }
+  ]
+}

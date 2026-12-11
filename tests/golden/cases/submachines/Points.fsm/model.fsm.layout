@@ -1,20 +1,25 @@
 {
   "version": 1,
+  "x": 0,
+  "y": 0,
+  "width": 190,
+  "height": 210,
   "points": [
     {
       "name": "in",
-      "x": 220,
-      "y": 40
+      "x": -8,
+      "y": 10
     }
   ],
   "regions": [
     {
       "name": "r1",
+      "size": 96,
       "elements": [
         {
           "name": "A",
-          "x": 40,
-          "y": 40,
+          "x": 30,
+          "y": 50,
           "width": 140,
           "height": 60
         }
@@ -25,8 +30,8 @@
       "elements": [
         {
           "name": "B",
-          "x": 40,
-          "y": 40,
+          "x": 30,
+          "y": 130,
           "width": 140,
           "height": 60
         }

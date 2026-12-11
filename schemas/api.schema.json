@@ -105,15 +105,13 @@
       "additionalProperties": false
     },
     "model": {
-      "description": "The editors' model: flat, with ids and absolute coordinates.",
+      "description": "The editors' model: flat, with ids and absolute coordinates. One vertex, the machine's top state, has no parent (''): it holds everything else, its name is the machine's, and its entry and exit points are the machine's.",
       "type": "object",
       "properties": {
         "version": { "const": 1 },
-        "name": { "type": "string" },
         "kind": { "enum": ["behavioral", "protocol"] },
         "context": { "type": "string" },
         "documentation": { "type": "string" },
-        "regions": { "type": "array", "items": { "$ref": "#/$defs/region" } },
         "vertices": { "type": "array", "items": { "$ref": "#/$defs/vertex" } },
         "transitions": { "type": "array", "items": { "$ref": "#/$defs/transition" } }
       },

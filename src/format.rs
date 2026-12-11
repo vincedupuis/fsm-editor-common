@@ -3,8 +3,9 @@
 //! file format" and "The .fsm.layout file format", its JSON Schemas and its readers); this crate writes them.
 //!
 //! Reading the model gives fsm-cli's problems (its JSON reader and shape check) and its ids, derived from the names
-//! (an element: its name; a point: `<owner>.<point>`; `<owner>.initial`, `.history`, `.deepHistory`; the only region
-//! of a state or of the machine: `<owner>.`; a transition: `<source>#<n>`; an id already taken gets `~2`, `~3`...).
+//! (an element: its name, the machine's top state: the machine's; a point: `<owner>.<point>`; `<owner>.initial`,
+//! `.history`, `.deepHistory`; the only region of a state: `<owner>.`; a transition: `<source>#<n>`; an id already
+//! taken gets `~2`, `~3`...).
 //! The editions work on the flat model of model.rs, with absolute coordinates; the layout file holds them relative to
 //! their owner (`apply_layout`, `write_machine`).
 //!
@@ -20,7 +21,7 @@ use fsm_cli::model::{js_space, js_trim};
 use serde::Serialize;
 
 use crate::model::{
-    FsmModel, ITEM_COLOR_KEYS, ItemColors, MachineKind, Point, PointKind, Region, RegionLayout, Transition,
+    FsmModel, ITEM_COLOR_KEYS, ItemColors, MachineKind, Point, PointKind, Region, RegionLayout, TOP, Transition,
     TransitionKind, Vertex, VertexType, is_color, n1, normalize_groups, s,
 };
 use crate::out::{Obj, Out, js_parse, js_stringify, plain, write_json};
@@ -28,9 +29,6 @@ use crate::validate::{to_cli_model, vertex_type};
 
 pub const UNRESOLVED: char = '\u{e001}';
 pub const UNRESOLVED_ANCHOR: char = '\u{e002}';
-/// A comment's anchor to the machine itself, in the editors' model (the machine has no id of its own); the file names
-/// it by the machine's name.
-pub const MACHINE_ANCHOR: &str = "";
 
 /// The reference of a target that names nothing ('' for an `initial` without `target`), or None.
 pub fn unresolved(target: &str) -> Option<&str> {
@@ -217,6 +215,23 @@ impl<'a> Builder<'a> {
             }
             return;
         }
+        v.submachine = get_str(e, "submachine").map(str::to_string);
+        let composite = REGION_FIELDS.iter().any(|k| e.get(k).is_some());
+        self.state(v, e, composite);
+    }
+
+    /// The machine's top state, `root` holding its fields beside the machine's own.
+    fn top(&mut self, root: &'a Node) {
+        let name = text(root, "name");
+        let id = self.named(&name);
+        self.elements.insert(name.clone(), id.clone());
+        self.lines.insert(id.clone(), root.line);
+        self.state(Vertex::new(&id, VertexType::State, &name, ""), root, true);
+    }
+
+    /// The state `v`, with the fields of `e`; `composite`: without `regions`, it has one unnamed region.
+    fn state(&mut self, mut v: Vertex, e: &'a Node, composite: bool) {
+        let (id, name) = (v.id.clone(), v.name.clone());
         v.stereotype = non_empty(text(e, "stereotype"));
         v.entry = non_empty(text(e, "entry"));
         v.exit = non_empty(text(e, "exit"));
@@ -226,15 +241,13 @@ impl<'a> Builder<'a> {
         if !defer.is_empty() {
             v.deferrable = Some(defer);
         }
-        if let Some(sub) = get_str(e, "submachine") {
-            v.submachine = Some(sub.to_string());
-        }
+        let refs = v.submachine.is_some();
         let vi = self.model.vertices.len();
         self.model.vertices.push(v);
         for t in list(e, "transitions") {
             self.pending.push((id.clone(), t, false));
         }
-        self.points_of(e, &id, &name, &id, true);
+        self.points_of(e, &id, &name, refs);
         let mut sources: Vec<(Region, &'a Node, String)> = Vec::new();
         if let Some(regs) = e.get("regions") {
             for r in regs.value.items().unwrap_or(&[]) {
@@ -243,7 +256,7 @@ impl<'a> Builder<'a> {
                 self.lines.insert(rid.clone(), r.line);
                 sources.push((Region { id: rid, name: rname.clone(), size: None }, r, rname));
             }
-        } else if REGION_FIELDS.iter().any(|k| e.get(k).is_some()) {
+        } else if composite {
             let rid = self.alloc(&format!("{name}."));
             self.lines.insert(rid.clone(), e.line);
             sources.push((Region { id: rid, name: String::new(), size: None }, e, name.clone()));
@@ -255,8 +268,8 @@ impl<'a> Builder<'a> {
         }
     }
 
-    fn points_of(&mut self, node: &'a Node, owner_id: &str, owner_name: &str, parent: &str, state: bool) {
-        let refs = state && node.get("submachine").is_some();
+    /// The points of a state: entry and exit points, or (`refs`) connection point references for a submachine state.
+    fn points_of(&mut self, node: &'a Node, owner_id: &str, owner_name: &str, refs: bool) {
         for p in list(node, "points") {
             let name = text(p, "name");
             let entry = text(p, "type") == "entryPoint";
@@ -270,7 +283,7 @@ impl<'a> Builder<'a> {
                 v.point_kind = Some(if entry { PointKind::Entry } else { PointKind::Exit });
                 v
             } else {
-                Vertex::new(&id, if entry { VertexType::EntryPoint } else { VertexType::ExitPoint }, &name, parent)
+                Vertex::new(&id, if entry { VertexType::EntryPoint } else { VertexType::ExitPoint }, &name, owner_id)
             };
             self.model.vertices.push(v);
             for t in list(p, "transitions") {
@@ -306,9 +319,8 @@ impl<'a> Builder<'a> {
     /// trigger and target, then by order among identical ones). One that names nothing is kept: UNRESOLVED followed
     /// by the reference, UNRESOLVED_ANCHOR followed by the object as JSON.
     fn resolve_anchors(&mut self) {
-        // A comment can be attached to an element, a region or the machine (by its name).
+        // A comment can be attached to an element, a region or the machine's top state.
         let mut vertex_ids: HashSet<String> = self.model.vertices.iter().map(|v| v.id.clone()).collect();
-        vertex_ids.extend(self.model.regions.iter().map(|r| r.id.clone()));
         vertex_ids.extend(self.model.vertices.iter().flat_map(|v| v.regions.iter().map(|r| r.id.clone())));
         let anchors = std::mem::take(&mut self.anchors);
         for (vi, nodes) in anchors {
@@ -316,10 +328,6 @@ impl<'a> Builder<'a> {
             let mut out = Vec::new();
             for a in nodes {
                 if let Some(r) = a.str() {
-                    if r == self.model.name && !r.is_empty() {
-                        out.push(MACHINE_ANCHOR.to_string());
-                        continue;
-                    }
                     let id = self.resolve(r);
                     out.push(if vertex_ids.contains(&id) { id } else { format!("{UNRESOLVED}{r}") });
                     continue;
@@ -356,11 +364,13 @@ pub fn read_model(source: &str) -> Result<ReadMachine, Vec<Problem>> {
     if !problems.is_empty() {
         return Err(problems.into_iter().map(|p| Problem { line: p.line, message: p.message }).collect());
     }
-    let name = text(&root, "name");
-    let mut model = FsmModel::new(&name);
-    model.kind = if text(&root, "type") == "protocol" { MachineKind::Protocol } else { MachineKind::Behavioral };
-    model.context = Some(text(&root, "context"));
-    model.documentation = Some(text(&root, "documentation"));
+    let model = FsmModel {
+        version: 1,
+        kind: if text(&root, "type") == "protocol" { MachineKind::Protocol } else { MachineKind::Behavioral },
+        context: Some(text(&root, "context")),
+        documentation: Some(text(&root, "documentation")),
+        ..FsmModel::default()
+    };
     let mut b = Builder {
         model,
         lines: HashMap::new(),
@@ -372,25 +382,7 @@ pub fn read_model(source: &str) -> Result<ReadMachine, Vec<Problem>> {
         pending: Vec::new(),
         anchors: Vec::new(),
     };
-    let mut sources: Vec<(&Node, String, String)> = Vec::new();
-    if let Some(regs) = root.get("regions") {
-        for r in regs.value.items().unwrap_or(&[]) {
-            let rname = text(r, "name");
-            let rid = b.named(&rname);
-            b.lines.insert(rid.clone(), r.line);
-            b.model.regions.push(Region { id: rid.clone(), name: rname.clone(), size: None });
-            sources.push((r, rid, rname));
-        }
-    } else {
-        let rid = b.alloc(&format!("{name}."));
-        b.model.regions.push(Region { id: rid.clone(), name: String::new(), size: None });
-        sources.push((&root, rid, name.clone()));
-    }
-    for (node, id, owner) in &sources {
-        b.region(node, id, owner);
-    }
-    let top = b.model.regions[0].id.clone();
-    b.points_of(&root, "", &name, &top, false);
+    b.top(&root);
 
     let mut count: HashMap<String, usize> = HashMap::new();
     let pending = std::mem::take(&mut b.pending);
@@ -429,9 +421,8 @@ pub(crate) struct Index {
     pub m: FsmModel,
     pub v: HashMap<String, usize>,
     pub t: HashMap<String, usize>,
-    pub region_owner: HashMap<String, Option<usize>>,
+    pub region_owner: HashMap<String, usize>,
     pub regions: HashMap<String, Region>,
-    pub top: HashSet<String>,
 }
 
 /// A comment's anchor as the file writes it.
@@ -451,16 +442,11 @@ impl Index {
             t: HashMap::new(),
             region_owner: HashMap::new(),
             regions: HashMap::new(),
-            top: model.regions.iter().map(|r| r.id.clone()).collect(),
         };
-        for r in &model.regions {
-            ix.region_owner.insert(r.id.clone(), None);
-            ix.regions.insert(r.id.clone(), r.clone());
-        }
         for (i, v) in model.vertices.iter().enumerate() {
             ix.v.entry(v.id.clone()).or_insert(i);
             for r in &v.regions {
-                ix.region_owner.insert(r.id.clone(), Some(i));
+                ix.region_owner.insert(r.id.clone(), i);
                 ix.regions.insert(r.id.clone(), r.clone());
             }
         }
@@ -479,28 +465,17 @@ impl Index {
             || (matches!(v.vtype, VertexType::EntryPoint | VertexType::ExitPoint) && self.v.contains_key(&v.parent))
     }
 
-    pub fn is_machine_point(&self, v: &Vertex) -> bool {
-        matches!(v.vtype, VertexType::EntryPoint | VertexType::ExitPoint) && self.top.contains(&v.parent)
-    }
-
     /// The owner of a region's initial and history pseudostates in references: the region when it is named (an item
-    /// of `regions`: always, when there are several), else its state, or the machine.
+    /// of `regions`: always, when there are several), else its state.
     fn region_ref_owner(&self, region_id: &str) -> String {
-        let r = self.regions.get(region_id);
-        let several = match self.region_owner.get(region_id) {
-            Some(Some(o)) => self.m.vertices[*o].regions.len() > 1,
-            _ => self.m.regions.len() > 1,
+        let (Some(r), Some(&o)) = (self.regions.get(region_id), self.region_owner.get(region_id)) else {
+            return String::new();
         };
-        if several || r.is_some_and(|r| !r.name.is_empty()) {
-            return r.map(|r| r.name.clone()).unwrap_or_default();
-        }
-        match self.region_owner.get(region_id) {
-            Some(Some(o)) => self.m.vertices[*o].name.clone(),
-            _ => self.m.name.clone(),
-        }
+        let state = &self.m.vertices[o];
+        if state.regions.len() > 1 || !r.name.is_empty() { r.name.clone() } else { state.name.clone() }
     }
 
-    /// The point name of a border vertex or machine point.
+    /// The point name of a border vertex.
     pub fn point_name(v: &Vertex) -> String {
         if v.vtype == VertexType::ConnectionPointRef { s(&v.point_ref).to_string() } else { v.name.clone() }
     }
@@ -526,17 +501,12 @@ impl Index {
                 self.vertex(&v.parent).map(|p| p.name.as_str()).unwrap_or(""),
                 Index::point_name(v)
             )),
-            _ if self.is_machine_point(v) => Some(format!("{}.{}", self.m.name, v.name)),
             _ => Some(v.name.clone()),
         }
     }
 
     pub fn owner(&self, v: &Vertex) -> Option<usize> {
-        if self.is_border(v) {
-            self.v.get(&v.parent).copied()
-        } else {
-            self.region_owner.get(&v.parent).copied().flatten()
-        }
+        if self.is_border(v) { self.v.get(&v.parent).copied() } else { self.region_owner.get(&v.parent).copied() }
     }
 
     fn chain(&self, id: &str) -> Vec<usize> {
@@ -576,9 +546,6 @@ impl Index {
                 Some(o) => Anchor::Out(o),
                 None => Anchor::Null,
             };
-        }
-        if a == MACHINE_ANCHOR {
-            return Anchor::Out(Out::Str(self.m.name.clone()));
         }
         if self.v.contains_key(a) {
             return match self.reference(a) {
@@ -686,7 +653,9 @@ struct Writer<'a> {
 
 impl Writer<'_> {
     fn describe(&self, v: &Vertex) -> String {
-        if v.name.is_empty() {
+        if v.id == self.model.top().id {
+            "the state machine".to_string()
+        } else if v.name.is_empty() {
             format!("an unnamed {}", label(v.vtype))
         } else {
             format!("{} '{}'", label(v.vtype), v.name)
@@ -717,15 +686,10 @@ impl Writer<'_> {
         xy(if finite(dx) { dx } else { 0.0 }, if finite(dy) { dy } else { 0.0 })
     }
 
-    /// Where the places inside `v` are measured from.
-    fn origin(&self, v: Option<usize>) -> (f64, f64) {
-        match v {
-            Some(i) => {
-                let v = &self.model.vertices[i];
-                (if finite(v.x) { v.x } else { 0.0 }, if finite(v.y) { v.y } else { 0.0 })
-            }
-            None => (0.0, 0.0),
-        }
+    /// Where the places inside state `i` are measured from.
+    fn origin(&self, i: usize) -> (f64, f64) {
+        let v = &self.model.vertices[i];
+        (if finite(v.x) { v.x } else { 0.0 }, if finite(v.y) { v.y } else { 0.0 })
     }
 
     /// A transition's fields in the model file, its layout entry (None when it has nothing to store) and that entry
@@ -795,7 +759,7 @@ impl Writer<'_> {
         if let Some(points) = t.points.as_ref().filter(|p| !p.is_empty())
             && t.kind != TransitionKind::Internal
         {
-            let f = self.origin(self.ix.frame(t));
+            let f = self.ix.frame(t).map_or((0.0, 0.0), |i| self.origin(i));
             let bends: Vec<&Point> = points.iter().filter(|p| finite(p.x - f.0) && finite(p.y - f.1)).collect();
             if bends.len() < points.len() {
                 let d = self.describe_t(t);
@@ -854,7 +818,7 @@ impl Writer<'_> {
         }
     }
 
-    fn points_of(&mut self, owner: Option<usize>, points: Vec<usize>, o: &mut Obj, l: &mut Obj) {
+    fn points_of(&mut self, owner: usize, points: Vec<usize>, o: &mut Obj, l: &mut Obj) {
         if points.is_empty() {
             return;
         }
@@ -865,22 +829,20 @@ impl Writer<'_> {
             self.done.insert(pi);
             let p = &self.model.vertices[pi];
             // On a submachine state, the points are references to the submachine's; on another state, its own.
-            if let Some(oi) = owner {
-                let ov = &self.model.vertices[oi];
-                let sub = truthy(&ov.submachine);
-                if (p.vtype == VertexType::ConnectionPointRef) != sub {
-                    let msg = format!(
-                        "{} on {}, which {} a submachine state",
-                        self.describe(p),
-                        self.describe(ov),
-                        if sub { "is" } else { "is not" }
-                    );
-                    self.lost.push(msg);
-                    for t in self.outs(&p.id) {
-                        self.done_t.insert(t);
-                    }
-                    continue;
+            let ov = &self.model.vertices[owner];
+            let sub = truthy(&ov.submachine);
+            if (p.vtype == VertexType::ConnectionPointRef) != sub {
+                let msg = format!(
+                    "{} on {}, which {} a submachine state",
+                    self.describe(p),
+                    self.describe(ov),
+                    if sub { "is" } else { "is not" }
+                );
+                self.lost.push(msg);
+                for t in self.outs(&p.id) {
+                    self.done_t.insert(t);
                 }
+                continue;
             }
             let kind = if p.vtype == VertexType::ConnectionPointRef {
                 if p.point_kind == Some(PointKind::Exit) { "exitPoint" } else { "entryPoint" }
@@ -895,9 +857,6 @@ impl Writer<'_> {
             let pos = self.position(p, at);
             pl.assign(&pos);
             colors(&p.color, &p.item_colors, &mut pl);
-            if truthy(&p.group) && owner.is_none() {
-                pl.str("group", s(&p.group));
-            }
             self.transitions_of(pi, &mut po, &mut pl);
             po.id = Some(p.id.clone());
             mo.push(Out::Obj(po));
@@ -911,22 +870,19 @@ impl Writer<'_> {
         }
     }
 
-    /// The fields of region `r` (owned by `owner`, None at the top level) into `o` and `l`.
-    fn region_fields(&mut self, r: &Region, owner: Option<usize>, o: &mut Obj, l: &mut Obj) {
+    /// The fields of region `r` (owned by state `owner`) into `o` and `l`.
+    fn region_fields(&mut self, r: &Region, owner: usize, o: &mut Obj, l: &mut Obj) {
         // Each element is written once (a region id used twice in a file edited by hand could hold a state's own
         // owner).
         let all: Vec<usize> = (0..self.model.vertices.len())
             .filter(|&i| {
                 let v = &self.model.vertices[i];
-                v.parent == r.id && !self.ix.is_machine_point(v) && !self.ix.is_border(v)
+                v.parent == r.id && !self.ix.is_border(v)
             })
             .collect();
         let kids: Vec<usize> = all.iter().copied().filter(|i| !self.done.contains(i)).collect();
         if kids.len() < all.len() {
-            let whose = match owner {
-                Some(oi) => self.describe(&self.model.vertices[oi]),
-                None => "the state machine".to_string(),
-            };
+            let whose = self.describe(&self.model.vertices[owner]);
             self.lost.push(format!(
                 "the region of {whose} as it was: its id is used twice, and its elements are written once"
             ));
@@ -1001,15 +957,15 @@ impl Writer<'_> {
             }
             if !is_element(vtype) {
                 let d = self.describe(&self.model.vertices[vi]);
-                self.lost.push(format!("{d}, which only goes on the border of a state or at the top level"));
+                self.lost.push(format!("{d}, which only goes on the border of a state"));
                 continue;
             }
             let (eo, el) = self.element(vi, at);
             mo.push(Out::Obj(eo));
             lo.push(Out::Obj(el));
         }
-        // A composite state's only region, empty: written so that the state stays composite.
-        let only = owner.is_some_and(|oi| self.model.vertices[oi].regions.len() == 1);
+        // A composite state's only region, empty: written so that the state stays composite (the top state always is).
+        let only = owner != TOP && self.model.vertices[owner].regions.len() == 1;
         if !mo.is_empty() || (only && !o.has("initial") && !o.has("history") && !o.has("deepHistory")) {
             o.set("elements", Out::Arr(mo));
         }
@@ -1018,7 +974,7 @@ impl Writer<'_> {
         }
     }
 
-    fn regions_of(&mut self, owner: Option<usize>, regions: &[Region], o: &mut Obj, l: &mut Obj) {
+    fn regions_of(&mut self, owner: usize, regions: &[Region], o: &mut Obj, l: &mut Obj) {
         // A single region without a name is written as its owner's fields; a named one in `regions`.
         if regions.len() == 1 && regions[0].name.is_empty() {
             self.region_fields(&regions[0], owner, o, l);
@@ -1032,8 +988,7 @@ impl Writer<'_> {
             let mut rl = Obj::new();
             rl.str("name", &r.name);
             // A region's size is its extent beside the others: a single region has none.
-            if owner.is_some()
-                && regions.len() > 1
+            if regions.len() > 1
                 && let Some(size) = r.size
                 && finite(size)
                 && n1(size) > 0.0
@@ -1049,6 +1004,61 @@ impl Writer<'_> {
         l.set("regions", Out::Arr(lo));
     }
 
+    /// The place, size and colors of `v`, relative to `at`, into the layout entry `l`.
+    fn place_of(&mut self, v: &Vertex, at: (f64, f64), l: &mut Obj) {
+        let pos = self.position(v, at);
+        l.assign(&pos);
+        if resizable(v.vtype) {
+            let (dw, dh) = default_size(v.vtype);
+            l.num("width", n1(if finite(v.w) && v.w > 0.0 { v.w } else { dw }));
+            l.num("height", n1(if finite(v.h) && v.h > 0.0 { v.h } else { dh }));
+        }
+        colors(&v.color, &v.item_colors, l);
+    }
+
+    /// The fields of state `vi`, and what it holds, into `o` and `l`.
+    fn state_fields(&mut self, vi: usize, o: &mut Obj, l: &mut Obj) {
+        let model = self.model;
+        let v = &model.vertices[vi];
+        for (key, value) in [
+            ("stereotype", &v.stereotype),
+            ("submachine", &v.submachine),
+            ("entry", &v.entry),
+            ("do", &v.do_activity),
+            ("exit", &v.exit),
+        ] {
+            if truthy(value) {
+                o.str(key, s(value));
+            }
+        }
+        if let Some(d) = v.deferrable.as_ref().filter(|d| !d.is_empty()) {
+            o.str("defer", &d.join(", "));
+        }
+        if truthy(&v.invariant) {
+            o.str("invariant", s(&v.invariant));
+        }
+        if v.regions.len() > 1
+            && let Some(layout) = v.region_layout
+        {
+            l.str("regionLayout", if layout == RegionLayout::Horizontal { "horizontal" } else { "vertical" });
+        }
+        self.transitions_of(vi, o, l);
+        let points: Vec<usize> = (0..model.vertices.len())
+            .filter(|&i| {
+                let p = &model.vertices[i];
+                p.parent == v.id
+                    && matches!(
+                        p.vtype,
+                        VertexType::EntryPoint | VertexType::ExitPoint | VertexType::ConnectionPointRef
+                    )
+            })
+            .collect();
+        self.points_of(vi, points, o, l);
+        if !v.regions.is_empty() {
+            self.regions_of(vi, &v.regions, o, l);
+        }
+    }
+
     fn element(&mut self, vi: usize, at: (f64, f64)) -> (Obj, Obj) {
         self.done.insert(vi);
         let model = self.model;
@@ -1058,58 +1068,13 @@ impl Writer<'_> {
         o.str("type", v.vtype.key());
         let mut l = Obj::new();
         l.str("name", &v.name);
-        let pos = self.position(v, at);
-        l.assign(&pos);
-        if resizable(v.vtype) {
-            let (dw, dh) = default_size(v.vtype);
-            l.num("width", n1(if finite(v.w) && v.w > 0.0 { v.w } else { dw }));
-            l.num("height", n1(if finite(v.h) && v.h > 0.0 { v.h } else { dh }));
-        }
-        colors(&v.color, &v.item_colors, &mut l);
+        self.place_of(v, at, &mut l);
         if truthy(&v.group) {
             l.str("group", s(&v.group));
         }
         o.id = Some(v.id.clone());
         match v.vtype {
-            VertexType::State => {
-                for (key, value) in [
-                    ("stereotype", &v.stereotype),
-                    ("submachine", &v.submachine),
-                    ("entry", &v.entry),
-                    ("do", &v.do_activity),
-                    ("exit", &v.exit),
-                ] {
-                    if truthy(value) {
-                        o.str(key, s(value));
-                    }
-                }
-                if let Some(d) = v.deferrable.as_ref().filter(|d| !d.is_empty()) {
-                    o.str("defer", &d.join(", "));
-                }
-                if truthy(&v.invariant) {
-                    o.str("invariant", s(&v.invariant));
-                }
-                if v.regions.len() > 1
-                    && let Some(layout) = v.region_layout
-                {
-                    l.str("regionLayout", if layout == RegionLayout::Horizontal { "horizontal" } else { "vertical" });
-                }
-                self.transitions_of(vi, &mut o, &mut l);
-                let points: Vec<usize> = (0..model.vertices.len())
-                    .filter(|&i| {
-                        let p = &model.vertices[i];
-                        p.parent == v.id
-                            && matches!(
-                                p.vtype,
-                                VertexType::EntryPoint | VertexType::ExitPoint | VertexType::ConnectionPointRef
-                            )
-                    })
-                    .collect();
-                self.points_of(Some(vi), points, &mut o, &mut l);
-                if !v.regions.is_empty() {
-                    self.regions_of(Some(vi), &v.regions, &mut o, &mut l);
-                }
-            }
+            VertexType::State => self.state_fields(vi, &mut o, &mut l),
             VertexType::Comment => {
                 if truthy(&v.text) {
                     o.str("text", s(&v.text));
@@ -1175,7 +1140,7 @@ pub fn write_machine(model: &FsmModel) -> Written {
     };
     let mut mo = Obj::new();
     mo.num("version", 1.0);
-    mo.str("name", &model.name);
+    mo.str("name", model.name());
     mo.str("type", if model.kind == MachineKind::Protocol { "protocol" } else { "behavioral" });
     let mut lo = Obj::new();
     lo.num("version", 1.0);
@@ -1185,10 +1150,11 @@ pub fn write_machine(model: &FsmModel) -> Written {
     if truthy(&model.documentation) {
         mo.str("documentation", s(&model.documentation));
     }
-    let machine_points: Vec<usize> =
-        (0..model.vertices.len()).filter(|&i| w.ix.is_machine_point(&model.vertices[i])).collect();
-    w.points_of(None, machine_points, &mut mo, &mut lo);
-    w.regions_of(None, &model.regions, &mut mo, &mut lo);
+    // Its top state: the machine's own fields.
+    w.done.insert(TOP);
+    w.place_of(model.top(), (0.0, 0.0), &mut lo);
+    w.state_fields(TOP, &mut mo, &mut lo);
+    mo.id = Some(model.top().id.clone());
     for (i, v) in model.vertices.iter().enumerate() {
         if !w.done.contains(&i) {
             let d = w.describe(v);
@@ -1248,14 +1214,12 @@ pub struct Rename {
 
 #[derive(Clone, Copy)]
 enum Named {
-    MachineRegion(usize),
     Vertex(usize),
     VertexRegion(usize, usize),
 }
 
 fn get_name(m: &FsmModel, n: Named) -> &str {
     match n {
-        Named::MachineRegion(i) => &m.regions[i].name,
         Named::Vertex(v) => &m.vertices[v].name,
         Named::VertexRegion(v, r) => &m.vertices[v].regions[r].name,
     }
@@ -1263,7 +1227,6 @@ fn get_name(m: &FsmModel, n: Named) -> &str {
 
 fn set_name(m: &mut FsmModel, n: Named, name: String) {
     match n {
-        Named::MachineRegion(i) => m.regions[i].name = name,
         Named::Vertex(v) => m.vertices[v].name = name,
         Named::VertexRegion(v, r) => m.vertices[v].regions[r].name = name,
     }
@@ -1296,34 +1259,35 @@ pub fn assign_names(model: &mut FsmModel, fix: bool) -> Vec<Rename> {
     let mut renames = Vec::new();
     let ix = Index::new(model);
     let mut taken: HashSet<String> = HashSet::new();
-    let machine = clean(&model.name);
-    if machine != model.name {
+    let machine = clean(model.name());
+    if machine != model.name() {
         renames.push(Rename {
             what: "the state machine".into(),
-            from: model.name.clone(),
+            from: model.name().to_string(),
             to: machine.clone(),
             why: None,
         });
     }
-    model.name = machine.clone();
+    model.vertices[TOP].name = machine.clone();
     taken.insert(machine);
     // The named things in document order: regions of an owner with several, a single region with a name or a comment
     // attached to it (which needs a name to reference it), elements.
     let anchored: HashSet<String> = model.vertices.iter().flat_map(|v| v.anchors.iter().flatten().cloned()).collect();
     let single = |r: &Region| !r.name.is_empty() || anchored.contains(&r.id);
     let mut named: Vec<(Named, String, &'static str)> = Vec::new();
-    if model.regions.len() >= 2 || (model.regions.len() == 1 && single(&model.regions[0])) {
-        for i in 0..model.regions.len() {
-            named.push((Named::MachineRegion(i), format!("region {} of the state machine", i + 1), "region"));
-        }
-    }
     for (vi, v) in model.vertices.iter().enumerate() {
         if !is_element(v.vtype) {
             continue;
         }
-        named.push((Named::Vertex(vi), label(v.vtype).to_string(), generated_prefix(v.vtype)));
+        if vi != TOP {
+            named.push((Named::Vertex(vi), label(v.vtype).to_string(), generated_prefix(v.vtype)));
+        }
         if v.vtype == VertexType::State && (v.regions.len() >= 2 || (v.regions.len() == 1 && single(&v.regions[0]))) {
-            let owner = if v.name.is_empty() { "a state".to_string() } else { format!("'{}'", v.name) };
+            let owner = match v.name.as_str() {
+                _ if vi == TOP => "the state machine".to_string(),
+                "" => "a state".to_string(),
+                name => format!("'{name}'"),
+            };
             for ri in 0..v.regions.len() {
                 named.push((Named::VertexRegion(vi, ri), format!("region {} of {owner}", ri + 1), "region"));
             }
@@ -1381,10 +1345,10 @@ pub fn assign_names(model: &mut FsmModel, fix: bool) -> Vec<Rename> {
     // Points: unique on their owner.
     let mut by_owner: Vec<(String, Vec<usize>)> = Vec::new();
     for (vi, v) in model.vertices.iter().enumerate() {
-        if !(ix.is_border(v) || ix.is_machine_point(v)) || v.vtype == VertexType::ConnectionPointRef {
+        if !ix.is_border(v) || v.vtype == VertexType::ConnectionPointRef {
             continue;
         }
-        let key = if ix.is_machine_point(v) { String::new() } else { v.parent.clone() };
+        let key = v.parent.clone();
         match by_owner.iter_mut().find(|(k, _)| *k == key) {
             Some((_, l)) => l.push(vi),
             None => by_owner.push((key, vec![vi])),
@@ -1456,10 +1420,7 @@ pub fn apply_layout(model: &mut FsmModel, layout_text: Option<&str>) -> LayoutRe
         v.color = l.color;
         v.item_colors = item_colors(l.item_colors);
         v.group = l.group;
-        v.region_layout = l.region_layout.map(|r| match r {
-            cli_layout::RegionLayout::Horizontal => RegionLayout::Horizontal,
-            cli_layout::RegionLayout::Vertical => RegionLayout::Vertical,
-        });
+        v.region_layout = l.region_layout.map(region_layout);
         for r in &mut v.regions {
             r.size = read.region_sizes.get(&r.id).copied();
         }
@@ -1474,6 +1435,52 @@ pub fn apply_layout(model: &mut FsmModel, layout_text: Option<&str>) -> LayoutRe
     LayoutResult {
         problem: read.problems.first().map(|p| format!("line {}: {}", p.line, p.message)),
         placed: read.placed,
+    }
+}
+
+/// Places the machine's top state of a model read from an old file, which has none, around what it holds, with its
+/// points on its border, as fsm-cli's layout reader does for a layout file without its place.
+pub fn place_top(model: &mut FsmModel) {
+    let vertices = model.vertices.iter().map(|v| cli_layout::VertexLayout {
+        x: v.x,
+        y: v.y,
+        w: v.w,
+        h: v.h,
+        color: None,
+        item_colors: Vec::new(),
+        group: None,
+        region_layout: None,
+    });
+    let xy = |p: &Point| cli_layout::Xy { x: p.x, y: p.y };
+    let transitions = model.transitions.iter().map(|t| cli_layout::TransitionLayout {
+        bends: t.points.as_ref().map(|points| points.iter().map(xy).collect()),
+        label: t.label_offset.as_ref().map(xy),
+        ..cli_layout::TransitionLayout::default()
+    });
+    let mut layout = cli_layout::Layout {
+        vertices: vertices.collect(),
+        transitions: transitions.collect(),
+        ..cli_layout::Layout::default()
+    };
+    cli_layout::place_top_state(&to_cli_model(model), &mut layout, |_| true);
+    let top = model.top().id.clone();
+    for (i, (v, l)) in model.vertices.iter_mut().zip(layout.vertices).enumerate() {
+        if i == TOP || v.parent == top {
+            (v.x, v.y, v.w, v.h) = (l.x, l.y, l.w, l.h);
+        }
+        if i == TOP {
+            v.region_layout = l.region_layout.map(region_layout);
+            for r in &mut v.regions {
+                r.size = layout.region_sizes.get(&r.id).copied();
+            }
+        }
+    }
+}
+
+fn region_layout(l: cli_layout::RegionLayout) -> RegionLayout {
+    match l {
+        cli_layout::RegionLayout::Horizontal => RegionLayout::Horizontal,
+        cli_layout::RegionLayout::Vertical => RegionLayout::Vertical,
     }
 }
 

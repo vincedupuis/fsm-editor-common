@@ -1,11 +1,15 @@
 {
   "version": 1,
-  "initial": { "x": 20, "y": 40 },
+  "x": 0,
+  "y": -54,
+  "width": 560,
+  "height": 154,
+  "initial": { "x": 20, "y": 94 },
   "elements": [
     {
       "name": "A",
       "x": 80,
-      "y": 20,
+      "y": 74,
       "width": 140,
       "height": 60,
       "transitions": [
@@ -21,7 +25,7 @@
     {
       "name": "B",
       "x": 400,
-      "y": 20,
+      "y": 74,
       "width": 140,
       "height": 60
     }

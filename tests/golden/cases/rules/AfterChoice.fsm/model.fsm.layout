@@ -1,11 +1,15 @@
 {
   "version": 1,
-  "initial": { "x": 40, "y": 40 },
+  "x": 0,
+  "y": 0,
+  "width": 1360,
+  "height": 200,
+  "initial": { "x": 30, "y": 50 },
   "elements": [
     {
       "name": "S",
-      "x": 100,
-      "y": 40,
+      "x": 90,
+      "y": 50,
       "width": 426,
       "height": 130,
       "points": [
@@ -58,22 +62,22 @@
     },
     {
       "name": "X",
-      "x": 566,
-      "y": 40,
+      "x": 556,
+      "y": 50,
       "width": 140,
       "height": 60
     },
     {
       "name": "Y",
-      "x": 746,
-      "y": 40,
+      "x": 736,
+      "y": 50,
       "width": 140,
       "height": 60
     },
     {
       "name": "E",
-      "x": 926,
-      "y": 40,
+      "x": 916,
+      "y": 50,
       "width": 424,
       "height": 130,
       "points": [

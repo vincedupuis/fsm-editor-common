@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "x": 0,
+  "y": -85,
+  "width": 628,
+  "height": 295,
+  "points": [
+    {
+      "name": "resume",
+      "x": -8,
+      "y": 10
+    },
+    {
+      "name": "out",
+      "x": 620,
+      "y": 10
+    }
+  ],
+  "regions": [
+    {
+      "name": "left",
+      "size": 93,
+      "initial": { "x": 30, "y": 135 },
+      "history": { "x": 90, "y": 135 },
+      "deepHistory": { "x": 156, "y": 135 },
+      "elements": [
+        {
+          "name": "A",
+          "x": 222,
+          "y": 135,
+          "width": 140,
+          "height": 60
+        },
+        {
+          "name": "B",
+          "x": 402,
+          "y": 135,
+          "width": 140,
+          "height": 60
+        },
+        {
+          "name": "final1*",
+          "x": 582,
+          "y": 135
+        }
+      ]
+    },
+    {
+      "name": "right",
+      "initial": { "x": 30, "y": 215 },
+      "elements": [
+        {
+          "name": "C",
+          "x": 90,
+          "y": 215,
+          "width": 140,
+          "height": 60
+        },
+        {
+          "name": "final2*",
+          "x": 270,
+          "y": 215
+        }
+      ]
+    }
+  ]
+}

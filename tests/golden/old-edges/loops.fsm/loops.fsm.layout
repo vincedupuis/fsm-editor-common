@@ -1,11 +1,15 @@
 {
   "version": 1,
-  "initial": { "x": 40, "y": 120 },
+  "x": 0,
+  "y": -133,
+  "width": 480,
+  "height": 395,
+  "initial": { "x": 40, "y": 253 },
   "elements": [
     {
       "name": "A",
       "x": 120,
-      "y": 100,
+      "y": 233,
       "width": 140,
       "height": 60,
       "transitions": [
@@ -38,13 +42,13 @@
     {
       "name": "choice1*",
       "x": 400,
-      "y": 116,
+      "y": 249,
       "transitions": [
         {
           "target": "choice1*",
           "bends": [
-            { "x": 460, "y": 80 },
-            { "x": 460, "y": 40 }
+            { "x": 460, "y": 213 },
+            { "x": 460, "y": 173 }
           ]
         }
       ]

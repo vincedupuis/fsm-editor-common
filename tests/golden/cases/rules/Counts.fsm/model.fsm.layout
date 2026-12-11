@@ -1,11 +1,15 @@
 {
   "version": 1,
-  "initial": { "x": 40, "y": 40 },
+  "x": 0,
+  "y": 0,
+  "width": 724,
+  "height": 280,
+  "initial": { "x": 30, "y": 50 },
   "elements": [
     {
       "name": "O",
-      "x": 100,
-      "y": 40,
+      "x": 90,
+      "y": 50,
       "width": 250,
       "height": 210,
       "regions": [
@@ -39,20 +43,20 @@
     },
     {
       "name": "join1*",
-      "x": 390,
-      "y": 40,
+      "x": 380,
+      "y": 50,
       "width": 90,
       "height": 8
     },
     {
       "name": "junction1*",
-      "x": 520,
-      "y": 40
+      "x": 510,
+      "y": 50
     },
     {
       "name": "Done",
-      "x": 574,
-      "y": 40,
+      "x": 564,
+      "y": 50,
       "width": 140,
       "height": 60
     }

@@ -1,18 +1,22 @@
 {
   "version": 1,
-  "initial": { "x": 40, "y": 100 },
+  "x": 0,
+  "y": -34,
+  "width": 806,
+  "height": 324,
+  "initial": { "x": 40, "y": 134 },
   "elements": [
     {
       "name": "Cart",
       "x": 100,
-      "y": 80,
+      "y": 114,
       "width": 120,
       "height": 60
     },
     {
       "name": "Payment",
       "x": 300,
-      "y": 70,
+      "y": 104,
       "width": 180,
       "height": 80,
       "points": [
@@ -34,8 +38,8 @@
             {
               "target": "Cart",
               "bends": [
-                { "x": 390, "y": 30 },
-                { "x": 160, "y": 30 }
+                { "x": 390, "y": 64 },
+                { "x": 160, "y": 64 }
               ]
             }
           ]
@@ -45,14 +49,14 @@
     {
       "name": "Shipped",
       "x": 580,
-      "y": 10,
+      "y": 44,
       "width": 120,
       "height": 60
     },
     {
       "name": "PaymentFailed",
       "x": 560,
-      "y": 170,
+      "y": 204,
       "width": 140,
       "height": 60,
       "transitions": [
@@ -60,9 +64,9 @@
           "trigger": "retryPayment",
           "target": "Payment.retry",
           "bends": [
-            { "x": 630, "y": 270 },
-            { "x": 260, "y": 270 },
-            { "x": 260, "y": 130 }
+            { "x": 630, "y": 304 },
+            { "x": 260, "y": 304 },
+            { "x": 260, "y": 164 }
           ]
         }
       ]
@@ -70,7 +74,7 @@
     {
       "name": "final1*",
       "x": 760,
-      "y": 27
+      "y": 61
     }
   ]
 }

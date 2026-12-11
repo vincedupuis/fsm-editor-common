@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "x": 0,
+  "y": -26,
+  "width": 250,
+  "height": 236,
+  "points": [
+    {
+      "name": "in",
+      "x": -8,
+      "y": 10
+    },
+    {
+      "name": "out",
+      "x": 242,
+      "y": 10
+    }
+  ],
+  "regions": [
+    {
+      "name": "left",
+      "size": 90,
+      "initial": { "x": 30, "y": 76 },
+      "elements": [
+        {
+          "name": "A",
+          "x": 90,
+          "y": 76,
+          "width": 140,
+          "height": 60
+        }
+      ]
+    },
+    {
+      "name": "right",
+      "elements": [
+        {
+          "name": "B",
+          "x": 30,
+          "y": 156,
+          "width": 140,
+          "height": 60
+        }
+      ]
+    }
+  ]
+}

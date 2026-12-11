@@ -1,0 +1,6 @@
+line 5: Field 'entry' must be a text.
+line 6: Field 'do' must be a text.
+line 9: Field 'transitions' must be a list.
+line 13: Missing field 'type' in a point.
+line 17: Unknown field 'submachine' in the machine.
+line 18: Unknown field 'group' in the machine.

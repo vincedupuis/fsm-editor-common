@@ -1,28 +1,32 @@
 {
   "version": 1,
+  "x": 0,
+  "y": 0,
+  "width": 250,
+  "height": 130,
   "points": [
     {
       "name": "again",
-      "x": 280,
-      "y": 40
+      "x": -8,
+      "y": 10
     },
     {
       "name": "done",
-      "x": 336,
-      "y": 40
+      "x": 242,
+      "y": 10
     },
     {
       "name": "quit",
-      "x": 392,
-      "y": 40
+      "x": 242,
+      "y": 34
     }
   ],
-  "initial": { "x": 40, "y": 40 },
+  "initial": { "x": 30, "y": 50 },
   "elements": [
     {
       "name": "Work",
-      "x": 100,
-      "y": 40,
+      "x": 90,
+      "y": 50,
       "width": 140,
       "height": 60
     }

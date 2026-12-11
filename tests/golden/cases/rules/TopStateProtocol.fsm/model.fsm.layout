@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "x": 0,
+  "y": -68,
+  "width": 316,
+  "height": 198,
+  "initial": { "x": 30, "y": 118 },
+  "history": { "x": 90, "y": 118 },
+  "elements": [
+    {
+      "name": "A",
+      "x": 156,
+      "y": 118,
+      "width": 140,
+      "height": 60
+    }
+  ]
+}

@@ -1,11 +1,15 @@
 {
   "version": 1,
-  "initial": { "x": 40, "y": 60 },
+  "x": 0,
+  "y": -67,
+  "width": 560,
+  "height": 351,
+  "initial": { "x": 40, "y": 127 },
   "elements": [
     {
       "name": "comment1*",
       "x": 120,
-      "y": 200,
+      "y": 267,
       "width": 160,
       "height": 64,
       "color": "#0090ff"
@@ -13,7 +17,7 @@
     {
       "name": "A",
       "x": 120,
-      "y": 40,
+      "y": 107,
       "width": 180,
       "height": 100,
       "color": "#e5484d",
@@ -45,7 +49,7 @@
     {
       "name": "B",
       "x": 400,
-      "y": 40,
+      "y": 107,
       "width": 140,
       "height": 60,
       "itemColors": {
@@ -64,7 +68,7 @@
     {
       "name": "choice1*",
       "x": 456,
-      "y": 160,
+      "y": 227,
       "color": "#8e4ec6",
       "transitions": [
         {

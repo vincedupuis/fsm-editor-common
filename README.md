@@ -40,6 +40,8 @@ Nothing here reads or writes a file: every function takes texts and models, and 
 | `render` | `model`, `format` (`svg`, the default, or `png`) | the drawing of `fsm export` for the files `write` gives: `svg`, the document, or `png`, the image in base64 (twice the SVG's size, in fsm-cli's font: the same image everywhere; the sidecar only, the WebAssembly module's host draws the SVG as an image itself) |
 | `isOldFormat`, `hasConflictMarkers`, `version` | | |
 
+The editors' model is flat: every vertex names its parent, a region or, for a point on a state's border, that state. The machine's top state is the one without a parent: it holds everything else, and its name and points are the machine's.
+
 ## Building
 
 fsm-cli is used by path: check it out beside this repo (`../fsm-cli`).

@@ -47,7 +47,7 @@ fn summaries(
                 };
                 SubmachineInfo {
                     found: true,
-                    name: Some(m.model.name.clone()),
+                    name: Some(m.model.name().to_string()),
                     file: None,
                     points: machine_connection_points(&m.model),
                     default_entry: Some(fsm_cli::model::has_default_entry(&fsm_editor_common::validate::to_cli_model(

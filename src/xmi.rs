@@ -16,8 +16,9 @@ use std::collections::HashMap;
 
 use fsm_cli::model::{js_space, js_trim};
 
+use crate::format::place_top;
 use crate::model::{
-    FsmModel, ITEM_COLOR_KEYS, ItemColors, MachineKind, Point, PointKind, Region, RegionLayout, Transition,
+    FsmModel, ITEM_COLOR_KEYS, ItemColors, MachineKind, Point, PointKind, Region, RegionLayout, TOP, Transition,
     TransitionKind, Vertex, VertexType, is_color, normalize_model,
 };
 use crate::xml::{XmlElement, parse_xml};
@@ -395,10 +396,14 @@ pub fn from_xmi(text: &str) -> Result<XmiModel, String> {
     let Some(sm) = machine else { return Err("The document does not contain a UML state machine.".into()) };
 
     let xmi_id = Some(id_of(sm)).filter(|s| !s.is_empty()).unwrap_or_else(|| "sm".into());
-    let mut model = FsmModel::new(sm.attr("name").unwrap_or(""));
-    model.kind =
-        if type_of(sm) == "uml:ProtocolStateMachine" { MachineKind::Protocol } else { MachineKind::Behavioral };
-    model.documentation = Some(String::new());
+    let mut model = FsmModel {
+        version: 1,
+        kind: if type_of(sm) == "uml:ProtocolStateMachine" { MachineKind::Protocol } else { MachineKind::Behavioral },
+        documentation: Some(String::new()),
+        // The machine's top state: its regions and points are the machine's.
+        vertices: vec![Vertex::new(&xmi_id, VertexType::State, sm.attr("name").unwrap_or(""), "")],
+        ..FsmModel::default()
+    };
     for c in kids(sm, "ownedComment") {
         if refs(c, "annotatedElement").contains(&xmi_id) {
             model.documentation = Some(body_of(Some(c), true));
@@ -406,15 +411,16 @@ pub fn from_xmi(text: &str) -> Result<XmiModel, String> {
     }
     let mut r = Reader { by_id, model };
     for reg in kids(sm, "region") {
-        r.model.regions.push(Region { id: id_of(reg), name: reg.attr("name").unwrap_or("").to_string(), size: None });
+        let region = Region { id: id_of(reg), name: reg.attr("name").unwrap_or("").to_string(), size: None };
+        r.model.vertices[TOP].regions.push(region);
         r.read_region(reg);
     }
-    if r.model.regions.is_empty() {
-        r.model.regions.push(Region { id: format!("{xmi_id}_region"), name: String::new(), size: None });
+    if r.model.top().regions.is_empty() {
+        let region = Region { id: format!("{xmi_id}_region"), name: String::new(), size: None };
+        r.model.vertices[TOP].regions.push(region);
     }
-    let top = r.model.regions[0].id.clone();
     for cp in kids(sm, "connectionPoint") {
-        r.read_point(cp, &top);
+        r.read_point(cp, &xmi_id);
     }
     let mut model = r.model;
 
@@ -537,7 +543,7 @@ pub fn from_xmi(text: &str) -> Result<XmiModel, String> {
             }
         }
     }
-    for v in &mut model.vertices {
+    for v in &mut model.vertices[TOP + 1..] {
         if v.regions.len() >= 2
             && let (Some(a), Some(b)) = (region_shapes.get(&v.regions[0].id), region_shapes.get(&v.regions[1].id))
         {
@@ -558,7 +564,7 @@ pub fn from_xmi(text: &str) -> Result<XmiModel, String> {
 
     // Elements without a shape get a default place and size.
     let mut slot = 0usize;
-    for v in &mut model.vertices {
+    for v in &mut model.vertices[TOP + 1..] {
         if v.w == 0.0 || v.w.is_nan() || v.h == 0.0 || v.h.is_nan() {
             (v.w, v.h) = default_size(v.vtype);
         }
@@ -568,6 +574,7 @@ pub fn from_xmi(text: &str) -> Result<XmiModel, String> {
             slot += 1;
         }
     }
+    place_top(&mut model);
     normalize_model(&mut model);
     let context = context.and_then(|c| c.attr("name")).unwrap_or("").to_string();
     model.context = Some(context.clone());

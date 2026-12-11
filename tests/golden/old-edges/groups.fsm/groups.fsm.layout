@@ -1,18 +1,22 @@
 {
   "version": 1,
-  "initial": { "x": 40, "y": 60 },
+  "x": 0,
+  "y": -4,
+  "width": 800,
+  "height": 348,
+  "initial": { "x": 40, "y": 64 },
   "elements": [
     {
       "name": "comment1*",
       "x": 100,
-      "y": 260,
+      "y": 264,
       "width": 160,
       "height": 64
     },
     {
       "name": "A",
       "x": 100,
-      "y": 40,
+      "y": 44,
       "width": 120,
       "height": 50,
       "group": "g1"
@@ -20,7 +24,7 @@
     {
       "name": "B",
       "x": 260,
-      "y": 40,
+      "y": 44,
       "width": 120,
       "height": 50,
       "group": "g1"
@@ -28,7 +32,7 @@
     {
       "name": "C",
       "x": 100,
-      "y": 140,
+      "y": 144,
       "width": 120,
       "height": 50,
       "group": "g3"
@@ -36,13 +40,13 @@
     {
       "name": "choice1*",
       "x": 300,
-      "y": 150,
+      "y": 154,
       "group": "g3"
     },
     {
       "name": "P",
       "x": 420,
-      "y": 40,
+      "y": 44,
       "width": 360,
       "height": 260,
       "points": [

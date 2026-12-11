@@ -1,7 +1,7 @@
 //! Comparing two versions of a machine, for the diagram diff (two panes) and merge (three panes).
 //!
-//! Elements are matched by what identifies them in the file: an element by its name, a region of `regions` by its
-//! state and name, a point by its state and name, an initial or history pseudostate by its region, a transition by
+//! Elements are matched by what identifies them in the file: the machine (its top state) as itself, an element by its
+//! name, a region of `regions` by its state and name, a point by its state and name, an initial or history pseudostate by its region, a transition by
 //! its source, trigger and target (then by order among identical ones; a transition left over is then paired with one
 //! of the same source and trigger, else of the same source, in order, its target or trigger having changed). A renamed
 //! element is one removed and one added.
@@ -16,8 +16,8 @@ use serde::Serialize;
 
 use crate::format::{UNRESOLVED, UNRESOLVED_ANCHOR};
 use crate::model::{
-    FsmModel, ITEM_COLOR_KEYS, ItemColors, MachineKind, PointKind, RegionLayout, Transition, TransitionKind, Vertex,
-    VertexType, n1, s,
+    FsmModel, ITEM_COLOR_KEYS, ItemColors, MachineKind, PointKind, RegionLayout, TOP, Transition, TransitionKind,
+    Vertex, VertexType, n1, s,
 };
 
 /// A property that differs, with its two values as text ('' when absent).
@@ -116,9 +116,8 @@ fn colors(color: &Option<String>, items: &Option<ItemColors>, into: &mut Props) 
 struct Ix<'a> {
     m: &'a FsmModel,
     v: HashMap<&'a str, usize>,
-    region_owner: HashMap<&'a str, Option<usize>>,
+    region_owner: HashMap<&'a str, usize>,
     region_names: HashMap<&'a str, &'a str>,
-    top: HashSet<&'a str>,
     keys: HashMap<&'a str, String>,
 }
 
@@ -129,48 +128,43 @@ impl<'a> Ix<'a> {
                 && self.v.contains_key(v.parent.as_str()))
     }
 
-    fn is_machine_point(&self, v: &Vertex) -> bool {
-        matches!(v.vtype, VertexType::EntryPoint | VertexType::ExitPoint) && self.top.contains(v.parent.as_str())
-    }
-
     fn owner(&self, v: &Vertex) -> Option<usize> {
         if self.is_border(v) {
             self.v.get(v.parent.as_str()).copied()
         } else {
-            self.region_owner.get(v.parent.as_str()).copied().flatten()
+            self.region_owner.get(v.parent.as_str()).copied()
         }
+    }
+
+    /// The state a vertex is in, but the machine's top state, which everything is in.
+    fn state(&self, v: &Vertex) -> Option<usize> {
+        self.owner(v).filter(|&o| o != TOP)
     }
 
     fn vx(&self, i: usize) -> &'a Vertex {
         &self.m.vertices[i]
     }
 
-    /// A region's key: its owner and name, or index for a state's only region.
+    /// A region's key: its owner (none for the top state) and name, or index for a state's only region.
     fn region_key(&self, rid: &str) -> String {
-        let o = self.region_owner.get(rid).copied().flatten();
-        let len = match o {
-            Some(o) => self.vx(o).regions.len(),
-            None => self.m.regions.len(),
-        };
+        let Some(&o) = self.region_owner.get(rid) else { return String::new() };
+        let several = self.vx(o).regions.len() > 1;
         let at =
-            if len > 1 { format!(":{}", self.region_names.get(rid).copied().unwrap_or("")) } else { String::new() };
-        match o {
-            Some(o) => format!("{}{at}", self.vx(o).name),
-            None => at,
-        }
+            if several { format!(":{}", self.region_names.get(rid).copied().unwrap_or("")) } else { String::new() };
+        if o == TOP { at } else { format!("{}{at}", self.vx(o).name) }
     }
 
     fn vertex_key(&self, v: &Vertex) -> String {
+        if v.id == self.m.top().id {
+            return "machine".into();
+        }
         if matches!(v.vtype, VertexType::Initial | VertexType::ShallowHistory | VertexType::DeepHistory) {
             return format!("{}@{}", v.vtype.key(), self.region_key(&v.parent));
         }
         if self.is_border(v) {
-            let owner = self.v.get(v.parent.as_str()).map(|&i| self.vx(i).name.as_str()).unwrap_or("");
+            let owner = self.state(v).map(|i| self.vx(i).name.as_str()).unwrap_or("");
             let name = if v.vtype == VertexType::ConnectionPointRef { s(&v.point_ref) } else { &v.name };
             return format!("point@{owner}.{name}");
-        }
-        if self.is_machine_point(v) {
-            return format!("point@.{}", v.name);
         }
         format!("element@{}", v.name)
     }
@@ -180,10 +174,12 @@ impl<'a> Ix<'a> {
             return id.strip_prefix(UNRESOLVED).unwrap_or(id).to_string();
         }
         let k = &self.keys[id];
-        if let Some(r) = k.strip_prefix("element@") {
+        if k == "machine" {
+            self.m.name().to_string()
+        } else if let Some(r) = k.strip_prefix("element@") {
             r.to_string()
         } else if let Some(r) = k.strip_prefix("point@.") {
-            format!("{}.{r}", self.m.name)
+            format!("{}.{r}", self.m.name())
         } else if let Some(r) = k.strip_prefix("point@") {
             r.to_string()
         } else {
@@ -195,16 +191,13 @@ impl<'a> Ix<'a> {
         shown(if v.vtype == VertexType::ConnectionPointRef { s(&v.point_ref) } else { &v.name })
     }
 
-    /// Where a vertex is: its state, and the region of a state (or machine) with several.
+    /// Where a vertex is: its state, and the region of a state with several.
     fn place_of(&self, v: &Vertex) -> String {
-        let o = self.owner(v);
+        let o = self.state(v);
         if self.is_border(v) {
             return o.map(|o| format!("'{}'", shown(&self.vx(o).name))).unwrap_or_default();
         }
-        let list = match o {
-            Some(o) => &self.vx(o).regions,
-            None => &self.m.regions,
-        };
+        let list = self.owner(v).map(|o| self.vx(o).regions.as_slice()).unwrap_or_default();
         let i = list.iter().position(|r| r.id == v.parent);
         let region = if list.len() > 1 {
             let name = i.map(|i| shown(&list[i].name)).unwrap_or("");
@@ -228,7 +221,7 @@ impl<'a> Ix<'a> {
         if !n.is_empty() {
             return format!("{what} '{n}'");
         }
-        match self.owner(v).map(|o| shown(&self.vx(o).name)).filter(|n| !n.is_empty()) {
+        match self.state(v).map(|o| shown(&self.vx(o).name)).filter(|n| !n.is_empty()) {
             Some(o) => format!("{what} in '{o}'"),
             None => what.to_string(),
         }
@@ -266,19 +259,14 @@ pub fn items_of(model: &FsmModel) -> Vec<Item> {
         v: HashMap::new(),
         region_owner: HashMap::new(),
         region_names: HashMap::new(),
-        top: model.regions.iter().map(|r| r.id.as_str()).collect(),
         keys: HashMap::new(),
     };
     for (i, v) in model.vertices.iter().enumerate() {
         ix.v.entry(&v.id).or_insert(i);
     }
-    for r in &model.regions {
-        ix.region_owner.insert(&r.id, None);
-        ix.region_names.insert(&r.id, &r.name);
-    }
     for (i, v) in model.vertices.iter().enumerate() {
         for r in &v.regions {
-            ix.region_owner.insert(&r.id, Some(i));
+            ix.region_owner.insert(&r.id, i);
             ix.region_names.insert(&r.id, &r.name);
         }
     }
@@ -287,20 +275,11 @@ pub fn items_of(model: &FsmModel) -> Vec<Item> {
         ix.keys.insert(id, k);
     }
     let t_by_id: HashMap<&str, &Transition> = model.transitions.iter().map(|t| (t.id.as_str(), t)).collect();
-    let region_names: HashMap<&str, &str> = model
-        .regions
-        .iter()
-        .chain(model.vertices.iter().flat_map(|v| v.regions.iter()))
-        .map(|r| (r.id.as_str(), r.name.as_str()))
-        .collect();
     let anchor_of = |a: &str| -> String {
-        if a == crate::format::MACHINE_ANCHOR {
-            return model.name.clone();
-        }
         if ix.v.contains_key(a) {
             return ix.ref_of(a);
         }
-        if let Some(name) = region_names.get(a) {
+        if let Some(name) = ix.region_names.get(a) {
             return name.to_string();
         }
         let Some(t) = t_by_id.get(a) else {
@@ -317,29 +296,22 @@ pub fn items_of(model: &FsmModel) -> Vec<Item> {
 
     let mut items: Vec<Item> = Vec::new();
     let mut seen_keys: HashSet<String> = HashSet::new();
-    let mut machine = Props::default();
-    machine.set("name", model.name.clone());
-    machine.set("type", if model.kind == MachineKind::Protocol { "protocol" } else { "behavioral" }.into());
-    machine.set("context", s(&model.context).to_string());
-    machine.set("documentation", s(&model.documentation).to_string());
-    items.push(Item {
-        key: "machine".into(),
-        id: String::new(),
-        what: "machine".into(),
-        label: "the state machine".into(),
-        model: machine,
-        layout: Props::default(),
-    });
-    seen_keys.insert("machine".into());
-    for v in &model.vertices {
+    for (vi, v) in model.vertices.iter().enumerate() {
         let key = ix.keys[v.id.as_str()].clone();
         if !seen_keys.insert(key.clone()) {
             continue; // a name used twice: the first
         }
         let o = ix.owner(v);
         let mut m = Props::default();
-        m.set("type", v.vtype.key().into());
-        m.set("in", ix.place_of(v));
+        if vi == TOP {
+            m.set("name", v.name.clone());
+            m.set("type", if model.kind == MachineKind::Protocol { "protocol" } else { "behavioral" }.into());
+            m.set("context", s(&model.context).to_string());
+            m.set("documentation", s(&model.documentation).to_string());
+        } else {
+            m.set("type", v.vtype.key().into());
+            m.set("in", ix.place_of(v));
+        }
         if v.vtype == VertexType::State {
             m.set("entry", s(&v.entry).into());
             m.set("exit", s(&v.exit).into());
@@ -390,8 +362,8 @@ pub fn items_of(model: &FsmModel) -> Vec<Item> {
         items.push(Item {
             key,
             id: v.id.clone(),
-            what: what_of(v.vtype).to_string(),
-            label: ix.label_of(v),
+            what: if vi == TOP { "machine" } else { what_of(v.vtype) }.to_string(),
+            label: if vi == TOP { "the state machine".into() } else { ix.label_of(v) },
             model: m,
             layout: l,
         });

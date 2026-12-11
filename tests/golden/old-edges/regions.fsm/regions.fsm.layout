@@ -1,11 +1,15 @@
 {
   "version": 1,
-  "initial": { "x": 20, "y": 30 },
+  "x": 0,
+  "y": -24,
+  "width": 920,
+  "height": 464,
+  "initial": { "x": 20, "y": 54 },
   "elements": [
     {
       "name": "Stacked",
       "x": 80,
-      "y": 20,
+      "y": 44,
       "width": 320,
       "height": 330,
       "regionLayout": "vertical",
@@ -54,7 +58,7 @@
     {
       "name": "Side",
       "x": 440,
-      "y": 20,
+      "y": 44,
       "width": 400,
       "height": 200,
       "regionLayout": "horizontal",
@@ -90,7 +94,7 @@
     {
       "name": "Single",
       "x": 440,
-      "y": 260,
+      "y": 284,
       "width": 220,
       "height": 160,
       "elements": [
@@ -106,7 +110,7 @@
     {
       "name": "Oversized",
       "x": 700,
-      "y": 260,
+      "y": 284,
       "width": 200,
       "height": 160,
       "regionLayout": "vertical",

@@ -1,18 +1,22 @@
 {
   "version": 1,
-  "initial": { "x": 40, "y": 100 },
+  "x": 0,
+  "y": -24,
+  "width": 1140,
+  "height": 684,
+  "initial": { "x": 40, "y": 124 },
   "elements": [
     {
       "name": "comment1*",
       "x": 30,
-      "y": 480,
+      "y": 504,
       "width": 210,
       "height": 64
     },
     {
       "name": "Off",
       "x": 100,
-      "y": 80,
+      "y": 104,
       "width": 150,
       "height": 60,
       "transitions": [
@@ -20,7 +24,7 @@
           "trigger": "powerOn",
           "target": "On",
           "bends": [
-            { "x": 300, "y": 95 }
+            { "x": 300, "y": 119 }
           ]
         }
       ]
@@ -28,12 +32,12 @@
     {
       "name": "final1*",
       "x": 162,
-      "y": 260
+      "y": 284
     },
     {
       "name": "On",
       "x": 340,
-      "y": 20,
+      "y": 44,
       "width": 780,
       "height": 500,
       "transitions": [
@@ -41,7 +45,7 @@
           "trigger": "powerOff",
           "target": "Off",
           "bends": [
-            { "x": 300, "y": 125 }
+            { "x": 300, "y": 149 }
           ]
         }
       ],
@@ -186,7 +190,7 @@
     {
       "name": "Fault",
       "x": 400,
-      "y": 580,
+      "y": 604,
       "width": 150,
       "height": 60,
       "transitions": [
@@ -194,8 +198,8 @@
           "trigger": "reset",
           "target": "On.deepHistory",
           "bends": [
-            { "x": 300, "y": 610 },
-            { "x": 300, "y": 413 }
+            { "x": 300, "y": 634 },
+            { "x": 300, "y": 437 }
           ]
         }
       ]

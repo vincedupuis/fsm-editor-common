@@ -1,39 +1,43 @@
 {
   "version": 1,
-  "initial": { "x": 40, "y": 40 },
+  "x": 0,
+  "y": -1,
+  "width": 1640,
+  "height": 281,
+  "initial": { "x": 30, "y": 51 },
   "elements": [
     {
       "name": "A",
-      "x": 100,
-      "y": 40,
+      "x": 90,
+      "y": 51,
       "width": 140,
       "height": 60
     },
     {
       "name": "cousinsFork",
-      "x": 280,
-      "y": 40,
+      "x": 270,
+      "y": 51,
       "width": 90,
       "height": 8
     },
     {
       "name": "nestedFork",
-      "x": 410,
-      "y": 40,
+      "x": 400,
+      "y": 51,
       "width": 90,
       "height": 8
     },
     {
       "name": "goodFork",
-      "x": 540,
-      "y": 40,
+      "x": 530,
+      "y": 51,
       "width": 90,
       "height": 8
     },
     {
       "name": "P",
-      "x": 670,
-      "y": 40,
+      "x": 660,
+      "y": 51,
       "width": 250,
       "height": 130,
       "initial": { "x": 30, "y": 50 },
@@ -49,8 +53,8 @@
     },
     {
       "name": "Q",
-      "x": 960,
-      "y": 40,
+      "x": 950,
+      "y": 51,
       "width": 250,
       "height": 130,
       "initial": { "x": 30, "y": 50 },
@@ -66,15 +70,15 @@
     },
     {
       "name": "cousinsJoin",
-      "x": 1250,
-      "y": 40,
+      "x": 1240,
+      "y": 51,
       "width": 90,
       "height": 8
     },
     {
       "name": "O",
-      "x": 1380,
-      "y": 40,
+      "x": 1370,
+      "y": 51,
       "width": 250,
       "height": 210,
       "regions": [

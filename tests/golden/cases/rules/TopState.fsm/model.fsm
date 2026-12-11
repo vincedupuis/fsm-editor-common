@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "name": "TopState",
+  "type": "behavioral",
+  "documentation": "The machine's top state, with all that a composite state can have.",
+  "stereotype": "Critical",
+  "entry": "start()",
+  "do": "watch()",
+  "exit": "stop()",
+  "defer": "later",
+  "invariant": "ok()",
+  "transitions": [
+    { "type": "internal", "trigger": "ping", "action": "pong()" },
+    { "type": "external", "trigger": "reset", "target": "TopState" },
+    { "type": "local", "trigger": "restart", "target": "TopState" },
+    { "type": "local", "trigger": "goB", "target": "B" },
+    { "type": "external", "trigger": "hardB", "target": "B" },
+    { "type": "external", "trigger": "back", "target": "left.deepHistory" },
+    { "type": "external", "trigger": "again", "target": "TopState.resume" },
+    { "type": "local", "trigger": "abort", "target": "TopState.out" },
+    { "type": "external", "trigger": "after(5m)", "target": "TopState.out" },
+    { "type": "external", "guard": "again()", "target": "TopState" }
+  ],
+  "points": [
+    {
+      "name": "resume",
+      "type": "entryPoint",
+      "transitions": [
+        { "type": "local", "target": "left.history" }
+      ]
+    },
+    { "name": "out", "type": "exitPoint" }
+  ],
+  "regions": [
+    {
+      "name": "left",
+      "initial": { "target": "A" },
+      "history": { "target": "A" },
+      "deepHistory": { "target": "A" },
+      "elements": [
+        {
+          "name": "A",
+          "type": "state",
+          "transitions": [
+            { "type": "external", "trigger": "next", "target": "B" },
+            { "type": "external", "trigger": "top", "guard": "in(TopState)", "target": "TopState" }
+          ]
+        },
+        {
+          "name": "B",
+          "type": "state",
+          "transitions": [
+            { "type": "external", "trigger": "bail", "target": "TopState.out" },
+            { "type": "external", "trigger": "end", "target": "final1*" }
+          ]
+        },
+        { "name": "final1*", "type": "final" }
+      ]
+    },
+    {
+      "name": "right",
+      "initial": { "target": "C" },
+      "elements": [
+        {
+          "name": "C",
+          "type": "state",
+          "transitions": [
+            { "type": "external", "trigger": "end", "target": "final2*" }
+          ]
+        },
+        { "name": "final2*", "type": "final" }
+      ]
+    }
+  ]
+}

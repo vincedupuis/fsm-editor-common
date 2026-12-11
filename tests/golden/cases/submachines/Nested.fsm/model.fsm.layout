@@ -1,18 +1,22 @@
 {
   "version": 1,
-  "initial": { "x": 40, "y": 40 },
+  "x": 0,
+  "y": -24,
+  "width": 460,
+  "height": 154,
+  "initial": { "x": 30, "y": 74 },
   "elements": [
     {
       "name": "A",
-      "x": 100,
-      "y": 40,
+      "x": 90,
+      "y": 74,
       "width": 140,
       "height": 60
     },
     {
       "name": "Inner",
-      "x": 280,
-      "y": 40,
+      "x": 270,
+      "y": 74,
       "width": 140,
       "height": 60
     }

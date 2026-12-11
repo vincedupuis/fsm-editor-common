@@ -1,21 +1,25 @@
 {
   "version": 1,
+  "x": 0,
+  "y": 0,
+  "width": 480,
+  "height": 280,
   "regions": [
     {
       "name": "left",
-      "initial": { "x": 40, "y": 40 },
+      "initial": { "x": 30, "y": 50 },
       "elements": [
         {
           "name": "A",
-          "x": 100,
-          "y": 40,
+          "x": 90,
+          "y": 50,
           "width": 140,
           "height": 60
         },
         {
           "name": "O",
-          "x": 280,
-          "y": 40,
+          "x": 270,
+          "y": 50,
           "width": 190,
           "height": 210,
           "regions": [
@@ -49,12 +53,12 @@
     },
     {
       "name": "region1*",
-      "history": { "x": 40, "y": 40 },
+      "history": { "x": 30, "y": 130 },
       "elements": [
         {
           "name": "B",
-          "x": 106,
-          "y": 40,
+          "x": 96,
+          "y": 130,
           "width": 140,
           "height": 60
         }

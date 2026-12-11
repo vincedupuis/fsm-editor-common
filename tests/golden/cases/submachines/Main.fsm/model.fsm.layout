@@ -1,18 +1,22 @@
 {
   "version": 1,
-  "initial": { "x": 40, "y": 40 },
+  "x": 0,
+  "y": 0,
+  "width": 1080,
+  "height": 200,
+  "initial": { "x": 30, "y": 50 },
   "elements": [
     {
       "name": "A",
-      "x": 100,
-      "y": 40,
+      "x": 90,
+      "y": 50,
       "width": 140,
       "height": 60
     },
     {
       "name": "Run",
-      "x": 280,
-      "y": 40,
+      "x": 270,
+      "y": 50,
       "width": 140,
       "height": 60,
       "points": [
@@ -50,22 +54,22 @@
     },
     {
       "name": "Gone",
-      "x": 460,
-      "y": 40,
+      "x": 450,
+      "y": 50,
       "width": 140,
       "height": 60
     },
     {
       "name": "Broken",
-      "x": 640,
-      "y": 40,
+      "x": 630,
+      "y": 50,
       "width": 140,
       "height": 60
     },
     {
       "name": "Both",
-      "x": 820,
-      "y": 40,
+      "x": 810,
+      "y": 50,
       "width": 250,
       "height": 130,
       "initial": { "x": 30, "y": 50 },

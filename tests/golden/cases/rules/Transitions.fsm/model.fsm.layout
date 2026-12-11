@@ -1,30 +1,34 @@
 {
   "version": 1,
-  "initial": { "x": 40, "y": 40 },
+  "x": 0,
+  "y": -44,
+  "width": 834,
+  "height": 244,
+  "initial": { "x": 30, "y": 94 },
   "elements": [
     {
       "name": "A",
-      "x": 100,
-      "y": 40,
+      "x": 90,
+      "y": 94,
       "width": 140,
       "height": 60
     },
     {
       "name": "B",
-      "x": 280,
-      "y": 40,
+      "x": 270,
+      "y": 94,
       "width": 140,
       "height": 60
     },
     {
       "name": "choice1*",
-      "x": 460,
-      "y": 40
+      "x": 450,
+      "y": 94
     },
     {
       "name": "C",
-      "x": 528,
-      "y": 40,
+      "x": 518,
+      "y": 94,
       "width": 250,
       "height": 130,
       "points": [

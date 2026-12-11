@@ -1,11 +1,15 @@
 {
   "version": 1,
-  "initial": { "x": 40, "y": 40 },
+  "x": 0,
+  "y": 0,
+  "width": 140,
+  "height": 96,
+  "initial": { "x": 30, "y": 50 },
   "elements": [
     {
       "name": "final1*",
-      "x": 100,
-      "y": 40
+      "x": 90,
+      "y": 50
     }
   ]
 }

@@ -198,9 +198,8 @@ fn count_unnamed(m: &FsmModel) -> usize {
                 | VertexType::ExitPoint
         )
     };
-    let mut n = m.vertices.iter().filter(|v| named(v.vtype) && v.name.is_empty()).count();
-    let all = std::iter::once(&m.regions).chain(m.vertices.iter().map(|v| &v.regions));
-    for regions in all {
+    let mut n = m.vertices[1..].iter().filter(|v| named(v.vtype) && v.name.is_empty()).count();
+    for regions in m.vertices.iter().map(|v| &v.regions) {
         if regions.len() > 1 {
             n += regions.iter().filter(|r| r.name.is_empty()).count();
         }

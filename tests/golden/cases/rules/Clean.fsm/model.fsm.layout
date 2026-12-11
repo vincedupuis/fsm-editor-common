@@ -1,21 +1,25 @@
 {
   "version": 1,
+  "x": 0,
+  "y": -44,
+  "width": 770,
+  "height": 244,
   "regions": [
     {
       "name": "main",
-      "initial": { "x": 40, "y": 40 },
+      "initial": { "x": 30, "y": 94 },
       "elements": [
         {
           "name": "note1*",
-          "x": 100,
-          "y": 40,
+          "x": 90,
+          "y": 94,
           "width": 160,
           "height": 64
         },
         {
           "name": "A",
-          "x": 300,
-          "y": 40,
+          "x": 290,
+          "y": 94,
           "width": 250,
           "height": 130,
           "regions": [
@@ -36,8 +40,8 @@
         },
         {
           "name": "B",
-          "x": 590,
-          "y": 40,
+          "x": 580,
+          "y": 94,
           "width": 140,
           "height": 60
         }

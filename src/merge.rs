@@ -97,7 +97,7 @@ pub fn split_conflicts(text: &str) -> Result<Split, String> {
 /// Owners in a model: vertices by id (the last of each, as a JavaScript Map built from the list).
 struct Owners {
     v: HashMap<String, usize>,
-    region_owner: HashMap<String, Option<usize>>,
+    region_owner: HashMap<String, usize>,
 }
 
 impl Owners {
@@ -106,12 +106,9 @@ impl Owners {
         for (i, v) in m.vertices.iter().enumerate() {
             o.v.insert(v.id.clone(), i);
         }
-        for r in &m.regions {
-            o.region_owner.insert(r.id.clone(), None);
-        }
         for (i, v) in m.vertices.iter().enumerate() {
             for r in &v.regions {
-                o.region_owner.insert(r.id.clone(), Some(i));
+                o.region_owner.insert(r.id.clone(), i);
             }
         }
         o
@@ -123,11 +120,7 @@ impl Owners {
     }
 
     fn owner(&self, v: &Vertex) -> Option<usize> {
-        if self.border(v) {
-            self.v.get(&v.parent).copied()
-        } else {
-            self.region_owner.get(&v.parent).copied().flatten()
-        }
+        if self.border(v) { self.v.get(&v.parent).copied() } else { self.region_owner.get(&v.parent).copied() }
     }
 
     /// Whether vertex `vi` is inside vertex `si` (at any depth).
@@ -181,19 +174,16 @@ impl Adopt<'_> {
         self.key_of_s.get(sid).and_then(|k| self.id_of_r.get(k)).cloned()
     }
 
-    /// The result's parent for a source vertex: the same region of the same owner, else the top-level region.
+    /// The result's parent for a source vertex: the same region of the same owner, else the top state's.
     fn parent_in(&self, si: usize) -> String {
         let ro = Owners::new(&self.r);
         let v = &self.source.vertices[si];
         if self.so.border(v) {
             return self.r_id_of_s(&v.parent).unwrap_or_default();
         }
-        let Some(owner) = self.so.owner(v).map(|o| &self.source.vertices[o]) else {
-            let index = self.source.regions.iter().position(|x| x.id == v.parent);
-            return index.and_then(|i| self.r.regions.get(i)).unwrap_or(&self.r.regions[0]).id.clone();
-        };
+        let Some(owner) = self.so.owner(v).map(|o| &self.source.vertices[o]) else { return String::new() };
         let o = self.r_id_of_s(&owner.id).and_then(|id| ro.v.get(&id).copied()).map(|i| &self.r.vertices[i]);
-        let Some(o) = o.filter(|o| !o.regions.is_empty()) else { return self.r.regions[0].id.clone() };
+        let Some(o) = o.filter(|o| !o.regions.is_empty()) else { return self.r.top().regions[0].id.clone() };
         let index = owner.regions.iter().position(|x| x.id == v.parent);
         let wanted = index.map(|i| owner.regions[i].name.as_str());
         let named = o.regions.iter().find(|x| !x.name.is_empty() && Some(x.name.as_str()) == wanted);
@@ -206,7 +196,7 @@ impl Adopt<'_> {
         let v = &self.source.vertices[si];
         let a = self.so.owner(v).map_or((0.0, 0.0), |o| (self.source.vertices[o].x, self.source.vertices[o].y));
         let parent = &self.r.vertices[ti].parent;
-        let r_owner = ro.v.get(parent).copied().or_else(|| ro.region_owner.get(parent).copied().flatten());
+        let r_owner = ro.v.get(parent).copied().or_else(|| ro.region_owner.get(parent).copied());
         let b = match r_owner {
             Some(o) if o != ti => (self.r.vertices[o].x, self.r.vertices[o].y),
             _ => (0.0, 0.0),
@@ -356,21 +346,17 @@ impl Adopt<'_> {
 /// elements get new ones.
 pub fn adopt(result: &FsmModel, source: &FsmModel, keys: &[String]) -> FsmModel {
     let mut r = result.clone();
-    let key = keys.first().map(String::as_str).unwrap_or("");
-    if key == "machine" {
-        r.name = source.name.clone();
+    if keys.first().is_some_and(|k| k == "machine") {
+        // With its top state, below.
         r.kind = source.kind;
         r.context = source.context.clone();
         r.documentation = source.documentation.clone();
-        normalize_model(&mut r);
-        return r;
     }
     let ri = items_of(&r);
     let si = items_of(source);
     let mut taken: HashSet<String> = HashSet::new();
     taken.extend(r.vertices.iter().map(|v| v.id.clone()));
     taken.extend(r.transitions.iter().map(|t| t.id.clone()));
-    taken.extend(r.regions.iter().map(|x| x.id.clone()));
     taken.extend(r.vertices.iter().flat_map(|v| v.regions.iter().map(|x| x.id.clone())));
     // Keys of the source's elements, by id, and the result's ids, by key.
     let mut key_of_s = HashMap::new();

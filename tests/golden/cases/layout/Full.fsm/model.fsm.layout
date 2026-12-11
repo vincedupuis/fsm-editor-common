@@ -1,27 +1,30 @@
 {
   "version": 1,
+  "x": -19,
+  "y": -92,
+  "width": 507,
+  "height": 195,
   "points": [
     {
       "name": "p",
-      "x": 1,
-      "y": 2,
+      "x": -8,
+      "y": 94,
       "color": "#112233",
-      "group": "g",
       "transitions": [
         {
           "target": "A",
           "bends": [
-            { "x": 1, "y": 2 }
+            { "x": 20, "y": 94 }
           ]
         }
       ]
     }
   ],
   "initial": {
-    "x": 1,
-    "y": 2,
+    "x": 20,
+    "y": 94,
     "bends": [
-      { "x": 3, "y": 4 }
+      { "x": 22, "y": 96 }
     ],
     "label": { "x": 0, "y": -5 },
     "color": "#aabbcc",
@@ -32,8 +35,8 @@
   "elements": [
     {
       "name": "A",
-      "x": 1,
-      "y": 2,
+      "x": 20,
+      "y": 94,
       "width": 287,
       "height": 81,
       "color": "#ffffff",
@@ -43,7 +46,6 @@
         "do": "#030303",
         "defer": "#040404"
       },
-      "group": "g",
       "regionLayout": "horizontal",
       "transitions": [
         {
@@ -75,8 +77,8 @@
     },
     {
       "name": "B",
-      "x": 328,
-      "y": 2,
+      "x": 347,
+      "y": 94,
       "width": 140,
       "height": 60
     }

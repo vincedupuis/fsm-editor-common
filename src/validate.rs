@@ -19,7 +19,7 @@ pub struct SubmachineInfo {
     pub file: Option<String>,
     #[serde(default)]
     pub points: Vec<ConnectionPointInfo>,
-    /// It can be started by default (an initial pseudostate in every top-level region); unknown counts as true.
+    /// It can be started by default (an initial pseudostate in every region of its top state); unknown counts as true.
     #[serde(default, rename = "defaultEntry", skip_serializing_if = "Option::is_none")]
     pub default_entry: Option<bool>,
     /// What entering it leads to at once (load's atOnce); unknown counts as nothing.
@@ -34,7 +34,7 @@ pub struct SubmachineInfo {
 /// fsm-cli's `AtOnce`.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct AtOnce {
-    /// It may finish: every top-level region reaches a final state.
+    /// It may finish: every region of its top state reaches a final state.
     #[serde(default)]
     pub finishes: bool,
     /// The names of its exit points it may leave through.
@@ -97,11 +97,9 @@ fn point_kind(k: PointKind) -> cli::PointKind {
 /// The model as fsm-cli holds it (the same ids).
 pub fn to_cli_model(m: &FsmModel) -> cli::FsmModel {
     cli::FsmModel {
-        name: m.name.clone(),
         kind: if m.kind == MachineKind::Protocol { cli::MachineKind::Protocol } else { cli::MachineKind::Behavioral },
         context: s(&m.context).to_string(),
         documentation: s(&m.documentation).to_string(),
-        regions: m.regions.iter().map(|r| cli::Region::new(&r.id, &r.name)).collect(),
         vertices: m
             .vertices
             .iter()

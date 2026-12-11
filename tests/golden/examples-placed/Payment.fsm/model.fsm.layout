@@ -1,49 +1,53 @@
 {
   "version": 1,
+  "x": 0,
+  "y": 0,
+  "width": 676,
+  "height": 130,
   "points": [
     {
       "name": "retry",
-      "x": 706,
-      "y": 40
+      "x": -8,
+      "y": 10
     },
     {
       "name": "failed",
-      "x": 762,
-      "y": 40
+      "x": 668,
+      "y": 10
     },
     {
       "name": "cancelled",
-      "x": 818,
-      "y": 40
+      "x": 668,
+      "y": 34
     }
   ],
-  "initial": { "x": 40, "y": 40 },
+  "initial": { "x": 30, "y": 50 },
   "elements": [
     {
       "name": "Authorizing",
-      "x": 100,
-      "y": 40,
+      "x": 90,
+      "y": 50,
       "width": 140,
       "height": 60
     },
     {
       "name": "Captured",
-      "x": 280,
-      "y": 40,
+      "x": 270,
+      "y": 50,
       "width": 140,
       "height": 60
     },
     {
       "name": "Declined",
-      "x": 460,
-      "y": 40,
+      "x": 450,
+      "y": 50,
       "width": 140,
       "height": 60
     },
     {
       "name": "final1*",
-      "x": 640,
-      "y": 40
+      "x": 630,
+      "y": 50
     }
   ]
 }

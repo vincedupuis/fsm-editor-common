@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "name": "TopStateCycle",
+  "type": "behavioral",
+  "transitions": [
+    { "type": "external", "action": "again()", "target": "TopStateCycle" }
+  ],
+  "initial": { "target": "A" },
+  "elements": [
+    {
+      "name": "A",
+      "type": "state",
+      "transitions": [
+        { "type": "external", "target": "final1*" }
+      ]
+    },
+    { "name": "final1*", "type": "final" }
+  ]
+}

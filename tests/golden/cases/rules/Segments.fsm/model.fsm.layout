@@ -1,23 +1,27 @@
 {
   "version": 1,
-  "initial": { "x": 40, "y": 40 },
+  "x": 0,
+  "y": 0,
+  "width": 1042,
+  "height": 280,
+  "initial": { "x": 30, "y": 50 },
   "elements": [
     {
       "name": "fork1*",
-      "x": 100,
-      "y": 40,
+      "x": 90,
+      "y": 50,
       "width": 90,
       "height": 8
     },
     {
       "name": "choice1*",
-      "x": 230,
-      "y": 40
+      "x": 220,
+      "y": 50
     },
     {
       "name": "C",
-      "x": 298,
-      "y": 40,
+      "x": 288,
+      "y": 50,
       "width": 424,
       "height": 210,
       "points": [
@@ -68,15 +72,15 @@
     },
     {
       "name": "join1*",
-      "x": 762,
-      "y": 40,
+      "x": 752,
+      "y": 50,
       "width": 90,
       "height": 8
     },
     {
       "name": "Z",
-      "x": 892,
-      "y": 40,
+      "x": 882,
+      "y": 50,
       "width": 140,
       "height": 60
     }

@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "name": "TopStateErrors",
+  "type": "behavioral",
+  "stereotype": "Not a name",
+  "entry": "start(1)",
+  "invariant": "in(Nowhere)",
+  "transitions": [
+    { "type": "external", "trigger": "e", "target": "TopStateErrors" },
+    { "type": "external", "trigger": "e", "target": "A" },
+    { "type": "local", "target": "TopStateErrors.in" },
+    { "type": "external", "trigger": "gone", "target": "Nowhere" }
+  ],
+  "points": [
+    {
+      "name": "in",
+      "type": "entryPoint",
+      "transitions": [
+        { "type": "local", "target": "A" },
+        { "type": "local", "target": "TopStateErrors.out" }
+      ]
+    },
+    {
+      "name": "out",
+      "type": "exitPoint",
+      "transitions": [
+        { "type": "external", "target": "TopStateErrors" }
+      ]
+    }
+  ],
+  "regions": [
+    {
+      "name": "left",
+      "initial": { "target": "A" },
+      "elements": [
+        {
+          "name": "A",
+          "type": "state",
+          "transitions": [
+            { "type": "external", "trigger": "stop", "target": "TopStateErrors.out" },
+            { "type": "external", "trigger": "cross", "target": "B" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "right",
+      "elements": [
+        {
+          "name": "B",
+          "type": "state",
+          "transitions": [
+            { "type": "external", "trigger": "stop", "target": "TopStateErrors" }
+          ]
+        }
+      ]
+    }
+  ]
+}

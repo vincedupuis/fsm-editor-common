@@ -234,7 +234,7 @@ fn run(function: &str, a: Args) -> Result<String, String> {
             let a: ReadArgs = args(a)?;
             match load(&a.model, a.layout.as_deref()) {
                 Ok((model, old)) => json!({
-                    "name": model.name,
+                    "name": model.name(),
                     "points": machine_connection_points(&model),
                     "defaultEntry": fsm_cli::model::has_default_entry(&crate::validate::to_cli_model(&model)),
                     "atOnce": crate::validate::at_once(&model, &HashMap::new()),

@@ -1,9 +1,10 @@
 //! The editor's model: a flat UML state machine with absolute coordinates, as the three editions work on it. Its JSON
 //! form (camelCase fields, optional ones left out) is the model the editions exchange with this library.
 //!
-//! The hierarchy is flat: every vertex points to its owner through `parent`, which is either a region id (a region
-//! of the machine or of a composite state) or, for the points on a state's border, the id of that state. Entry/exit
-//! points whose parent is a top-level region are the machine's own connection points.
+//! The hierarchy is flat: every vertex points to its owner through `parent`, which is either the id of a region of a
+//! composite state or, for the points on a state's border, the id of that state. The first vertex is the machine's top
+//! state, which holds everything else: the only one without a parent (''), a composite state whose name is the
+//! machine's, and whose entry and exit points are the machine's own connection points.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
@@ -317,39 +318,63 @@ fn one() -> u8 {
     1
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[serde(try_from = "SentModel")]
 pub struct FsmModel {
-    #[serde(default = "one")]
     pub version: u8,
-    #[serde(default)]
-    pub name: String,
-    #[serde(default)]
     pub kind: MachineKind,
     /// The name of the classifier the machine belongs to.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub context: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub documentation: Option<String>,
-    #[serde(default)]
-    pub regions: Vec<Region>,
-    #[serde(default)]
+    /// The top state first (`TOP`).
     pub vertices: Vec<Vertex>,
-    #[serde(default)]
     pub transitions: Vec<Transition>,
 }
 
+/// The machine's top state, in `FsmModel::vertices`.
+pub const TOP: usize = 0;
+
 impl FsmModel {
-    pub fn new(name: &str) -> FsmModel {
-        FsmModel {
-            version: 1,
-            name: name.to_string(),
-            kind: MachineKind::Behavioral,
-            context: None,
-            documentation: None,
-            regions: Vec::new(),
-            vertices: Vec::new(),
-            transitions: Vec::new(),
-        }
+    /// The machine's top state.
+    pub fn top(&self) -> &Vertex {
+        &self.vertices[TOP]
+    }
+
+    /// The machine's name: its top state's.
+    pub fn name(&self) -> &str {
+        &self.top().name
+    }
+}
+
+/// A model as an editor sends it.
+#[derive(Deserialize)]
+struct SentModel {
+    #[serde(default = "one")]
+    version: u8,
+    #[serde(default)]
+    kind: MachineKind,
+    #[serde(default)]
+    context: Option<String>,
+    #[serde(default)]
+    documentation: Option<String>,
+    #[serde(default)]
+    vertices: Vec<Vertex>,
+    #[serde(default)]
+    transitions: Vec<Transition>,
+}
+
+impl TryFrom<SentModel> for FsmModel {
+    type Error = String;
+
+    /// The model, its top state first.
+    fn try_from(m: SentModel) -> Result<FsmModel, String> {
+        let SentModel { version, kind, context, documentation, mut vertices, transitions } = m;
+        let is_top = |v: &Vertex| v.parent.is_empty() && v.vtype == VertexType::State && !v.regions.is_empty();
+        let top = vertices.iter().position(is_top).ok_or("the model has no top state")?;
+        vertices[..=top].rotate_right(1);
+        Ok(FsmModel { version, kind, context, documentation, vertices, transitions })
     }
 }
 
@@ -367,15 +392,12 @@ pub struct ConnectionPointInfo {
     pub kind: PointKind,
 }
 
-/// Entry/exit points owned by the machine itself (placed in a top-level region).
+/// The machine's own entry and exit points: its top state's.
 pub fn machine_connection_points(model: &FsmModel) -> Vec<ConnectionPointInfo> {
-    let top: HashSet<&str> = model.regions.iter().map(|r| r.id.as_str()).collect();
     model
         .vertices
         .iter()
-        .filter(|v| {
-            matches!(v.vtype, VertexType::EntryPoint | VertexType::ExitPoint) && top.contains(v.parent.as_str())
-        })
+        .filter(|v| matches!(v.vtype, VertexType::EntryPoint | VertexType::ExitPoint) && v.parent == model.top().id)
         .map(|v| ConnectionPointInfo {
             id: v.name.clone(),
             name: v.name.clone(),
@@ -387,9 +409,6 @@ pub fn machine_connection_points(model: &FsmModel) -> Vec<ConnectionPointInfo> {
 /// Fills in defaults, so that a model sent by an editor is safe to use.
 pub fn normalize_model(m: &mut FsmModel) {
     m.version = 1;
-    if m.regions.is_empty() {
-        m.regions = vec![Region { id: "r_root".into(), name: String::new(), size: None }];
-    }
     normalize_groups(m);
     let types: HashMap<String, VertexType> = m.vertices.iter().map(|v| (v.id.clone(), v.vtype)).collect();
     let composite: HashSet<String> =
@@ -412,8 +431,8 @@ pub fn normalize_model(m: &mut FsmModel) {
     }
 }
 
-/// Keeps the groups the diagram can show. A group is the vertices sharing a `group` id: those on a state's border
-/// leave it, and so do those outside the region of its first member (in file order). A group left with fewer than
+/// Keeps the groups the diagram can show. A group is the vertices sharing a `group` id: those on a state's border, and
+/// the top state, leave it, and so do those outside the region of its first member (in file order). A group left with fewer than
 /// two members is dissolved.
 pub fn normalize_groups(m: &mut FsmModel) {
     let ids: HashSet<String> = m.vertices.iter().map(|v| v.id.clone()).collect();
@@ -426,7 +445,7 @@ pub fn normalize_groups(m: &mut FsmModel) {
             v.group = None;
             continue;
         };
-        if border[i] {
+        if border[i] || i == TOP {
             v.group = None;
             continue;
         }

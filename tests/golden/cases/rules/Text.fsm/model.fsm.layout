@@ -1,18 +1,22 @@
 {
   "version": 1,
-  "initial": { "x": 40, "y": 40 },
+  "x": 0,
+  "y": -10,
+  "width": 430,
+  "height": 156,
+  "initial": { "x": 30, "y": 60 },
   "elements": [
     {
       "name": "A",
-      "x": 100,
-      "y": 40,
+      "x": 90,
+      "y": 60,
       "width": 140,
       "height": 60
     },
     {
       "name": "B",
-      "x": 280,
-      "y": 40,
+      "x": 270,
+      "y": 60,
       "width": 140,
       "height": 60
     }

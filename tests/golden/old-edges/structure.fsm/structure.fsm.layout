@@ -1,31 +1,35 @@
 {
   "version": 1,
+  "x": -25,
+  "y": -97,
+  "width": 765,
+  "height": 627,
   "points": [
     {
       "name": "entry1*",
-      "x": 0,
-      "y": 0
+      "x": -8,
+      "y": 97
     },
     {
       "name": "out",
-      "x": 0,
-      "y": 0
+      "x": -8,
+      "y": 97
     }
   ],
-  "initial": { "x": 0, "y": 0 },
-  "history": { "x": 0, "y": 0 },
+  "initial": { "x": 25, "y": 97 },
+  "history": { "x": 25, "y": 97 },
   "elements": [
     {
       "name": "comment1*",
-      "x": 0,
-      "y": 0,
+      "x": 25,
+      "y": 97,
       "width": 140,
       "height": 60
     },
     {
       "name": "S",
-      "x": 40,
-      "y": 40,
+      "x": 65,
+      "y": 137,
       "width": 140,
       "height": 60,
       "points": [
@@ -43,15 +47,15 @@
     },
     {
       "name": "S2",
-      "x": 200,
-      "y": 10,
+      "x": 225,
+      "y": 107,
       "width": 140,
       "height": 60
     },
     {
       "name": "Comp",
-      "x": 0,
-      "y": 200,
+      "x": 25,
+      "y": 297,
       "width": 400,
       "height": 300,
       "regionLayout": "horizontal",
@@ -103,37 +107,37 @@
     },
     {
       "name": "fork1*",
-      "x": 500,
-      "y": 0,
+      "x": 525,
+      "y": 97,
       "width": 90,
       "height": 8
     },
     {
       "name": "join1*",
-      "x": 500,
-      "y": 100,
+      "x": 525,
+      "y": 197,
       "width": 90,
       "height": 8
     },
     {
       "name": "final1*",
-      "x": 600,
-      "y": 300
+      "x": 625,
+      "y": 397
     },
     {
       "name": "terminate1*",
-      "x": 700,
-      "y": 300
+      "x": 725,
+      "y": 397
     },
     {
       "name": "junction1*",
-      "x": 0,
-      "y": 0
+      "x": 25,
+      "y": 97
     },
     {
       "name": "Dup",
-      "x": 0,
-      "y": 0,
+      "x": 25,
+      "y": 97,
       "width": 140,
       "height": 60,
       "points": [

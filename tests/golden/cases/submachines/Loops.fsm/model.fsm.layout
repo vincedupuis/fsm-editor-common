@@ -1,18 +1,22 @@
 {
   "version": 1,
-  "initial": { "x": 40, "y": 40 },
+  "x": 0,
+  "y": -24,
+  "width": 1158,
+  "height": 154,
+  "initial": { "x": 30, "y": 74 },
   "elements": [
     {
       "name": "A",
-      "x": 100,
-      "y": 40,
+      "x": 90,
+      "y": 74,
       "width": 140,
       "height": 60
     },
     {
       "name": "Again",
-      "x": 280,
-      "y": 40,
+      "x": 270,
+      "y": 74,
       "width": 140,
       "height": 60,
       "points": [
@@ -25,8 +29,8 @@
     },
     {
       "name": "Through",
-      "x": 460,
-      "y": 40,
+      "x": 450,
+      "y": 74,
       "width": 140,
       "height": 60,
       "points": [
@@ -44,22 +48,22 @@
     },
     {
       "name": "B",
-      "x": 640,
-      "y": 40,
+      "x": 630,
+      "y": 74,
       "width": 140,
       "height": 60
     },
     {
       "name": "Finished",
-      "x": 820,
-      "y": 40,
+      "x": 810,
+      "y": 74,
       "width": 140,
       "height": 60
     },
     {
       "name": "Waits",
-      "x": 1000,
-      "y": 40,
+      "x": 990,
+      "y": 74,
       "width": 140,
       "height": 60,
       "points": [

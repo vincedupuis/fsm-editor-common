@@ -1,21 +1,25 @@
 {
   "version": 1,
+  "x": -20,
+  "y": -60,
+  "width": 480,
+  "height": 340,
   "regions": [
     {
       "name": "main",
-      "initial": { "x": 0, "y": 0 },
+      "initial": { "x": 20, "y": 60 },
       "elements": [
         {
           "name": "Open",
-          "x": 0,
-          "y": 0,
+          "x": 20,
+          "y": 60,
           "width": 140,
           "height": 60
         },
         {
           "name": "Closed",
-          "x": 300,
-          "y": 0,
+          "x": 320,
+          "y": 60,
           "width": 140,
           "height": 60,
           "transitions": [
@@ -28,8 +32,8 @@
         },
         {
           "name": "Locked",
-          "x": 300,
-          "y": 200,
+          "x": 320,
+          "y": 260,
           "width": 140,
           "height": 60
         }

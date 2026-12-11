@@ -1,24 +1,28 @@
 {
   "version": 1,
+  "x": 0,
+  "y": 0,
+  "width": 840,
+  "height": 200,
   "elements": [
     {
       "name": "A",
-      "x": 40,
-      "y": 40,
+      "x": 30,
+      "y": 50,
       "width": 140,
       "height": 60
     },
     {
       "name": "Lost",
-      "x": 220,
-      "y": 40,
+      "x": 210,
+      "y": 50,
       "width": 140,
       "height": 60
     },
     {
       "name": "Comp",
-      "x": 400,
-      "y": 40,
+      "x": 390,
+      "y": 50,
       "width": 430,
       "height": 130,
       "initial": { "x": 30, "y": 50 },

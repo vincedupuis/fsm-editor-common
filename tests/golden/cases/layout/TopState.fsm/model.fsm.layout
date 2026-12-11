@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "x": -20,
+  "y": 10.5,
+  "width": 600,
+  "height": 300,
+  "color": "#112233",
+  "itemColors": {
+    "background": "#445566",
+    "entry": "#778899"
+  },
+  "regionLayout": "horizontal",
+  "transitions": [
+    {
+      "trigger": "reset",
+      "target": "TopState",
+      "bends": [
+        { "x": 620, "y": -30 }
+      ]
+    },
+    {
+      "trigger": "home",
+      "target": "A",
+      "label": { "x": 1, "y": 2 }
+    },
+    {
+      "trigger": "ping",
+      "color": "#112233"
+    }
+  ],
+  "points": [
+    {
+      "name": "in",
+      "x": -8,
+      "y": 100
+    }
+  ],
+  "regions": [
+    {
+      "name": "one",
+      "size": 280,
+      "initial": { "x": 220, "y": 60 },
+      "elements": [
+        {
+          "name": "A",
+          "x": 40,
+          "y": 60,
+          "width": 140,
+          "height": 60
+        }
+      ]
+    },
+    {
+      "name": "two",
+      "initial": { "x": 500, "y": 60 },
+      "elements": [
+        {
+          "name": "B",
+          "x": 320,
+          "y": 60,
+          "width": 140,
+          "height": 60
+        }
+      ]
+    }
+  ]
+}

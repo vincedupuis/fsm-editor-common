@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "name": "TopStateProtocol",
+  "type": "protocol",
+  "context": "Door",
+  "entry": "a()",
+  "do": "c()",
+  "exit": "b()",
+  "invariant": "ok()",
+  "transitions": [
+    { "type": "internal", "trigger": "ping", "guard": "g()", "action": "x()" },
+    { "type": "external", "trigger": "reset", "precondition": "may()", "postcondition": "did()", "target": "TopStateProtocol" }
+  ],
+  "initial": { "target": "A" },
+  "history": {},
+  "elements": [
+    { "name": "A", "type": "state" }
+  ]
+}

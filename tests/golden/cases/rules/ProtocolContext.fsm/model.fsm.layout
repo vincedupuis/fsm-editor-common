@@ -1,18 +1,22 @@
 {
   "version": 1,
-  "initial": { "x": 40, "y": 40 },
+  "x": 0,
+  "y": 0,
+  "width": 430,
+  "height": 130,
+  "initial": { "x": 30, "y": 50 },
   "elements": [
     {
       "name": "Closed",
-      "x": 100,
-      "y": 40,
+      "x": 90,
+      "y": 50,
       "width": 140,
       "height": 60
     },
     {
       "name": "Open",
-      "x": 280,
-      "y": 40,
+      "x": 270,
+      "y": 50,
       "width": 140,
       "height": 60
     }
