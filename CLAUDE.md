@@ -8,7 +8,7 @@ The file services of FSM Editor's three editions, in Rust (README.md): reading a
 cargo build --release                 # the sidecar, target/release/fsm-editor-common
 cargo rustc --lib --crate-type cdylib --profile wasm --target wasm32-unknown-unknown
                                       # target/wasm32-unknown-unknown/wasm/fsm_editor_common.wasm
-cargo test                            # fsm-cli's cases (FSM_CASES, else ../fsm-cli/tests/cases), the fixtures, the golden files, the interface
+cargo test                            # fsm-cli's cases (FSM_CASES, else ../fsm-cli/tests/cases), the fixtures, the golden files, the interface, the writer and the model hash (tests/writer.rs)
 FSM_UPDATE_API_CASES=1 cargo test --test api   # writes api-cases/cases.jsonl: check the change first
 FSM_UPDATE_GOLDEN=1 cargo test --test golden   # writes tests/golden: a change of the files the editions write, check the diff
 cargo clippy --all-targets
